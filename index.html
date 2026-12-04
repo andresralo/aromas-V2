@@ -425,18 +425,117 @@
                         <p class="text-sm text-sage-600 mt-1">Completa tu información para coordinar la entrega de tus Aroma Pons.</p>
                     </div>
 
-                    <form id="client-order-form" onsubmit="submitClientOrderForm(event)" class="space-y-4 sm:space-y-5">
+                    <form id="client-order-form" onsubmit="submitClientOrderForm(event)" class="space-y-5">
+                        <!-- 1. UBICACIÓN DEL CLIENTE (PARA ORDENAR PUNTOS DE AROMA MÁS CERCANOS) -->
+                        <div class="rounded-2xl bg-sage-50/90 border border-sage-800/15 p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <span class="block text-xs font-bold uppercase tracking-wider text-sage-900">
+                                        1. Tu Ubicación (Puntos de Aroma más cercanos)
+                                    </span>
+                                    <span id="client-location-status" class="text-[11px] text-sage-600">
+                                        Activa tu ubicación o selecciónala en el mapa para desplegar los puntos más cercanos.
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" id="btn-detect-client-location" onclick="detectClientLocation()"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sage-800 hover:bg-sage-900 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                                        <i data-lucide="locate-fixed" class="w-3.5 h-3.5 text-gold-400"></i>
+                                        <span>Mi Ubicación</span>
+                                    </button>
+                                    <button type="button" onclick="openMapPickerModal('client')"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-cream text-sage-900 border border-sage-900/15 text-xs font-bold transition cursor-pointer">
+                                        <i data-lucide="map" class="w-3.5 h-3.5 text-gold-600"></i>
+                                        <span>Mapa</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="client-location-badge" class="hidden flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-emerald-200 text-xs">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <i data-lucide="navigation" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                                    <span id="client-location-coords-text" class="font-mono text-emerald-900 truncate">-</span>
+                                </div>
+                                <a id="client-location-gmaps-link" href="#" target="_blank" rel="noopener noreferrer"
+                                   class="text-[11px] font-bold text-sage-800 hover:text-gold-600 underline shrink-0">
+                                    Ver Maps
+                                </a>
+                            </div>
+
+                            <!-- Tarjetas rápidas de los Puntos de Aroma más cercanos -->
+                            <div id="nearest-puntos-cards" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
+                        </div>
+
+                        <!-- 2. MODALIDAD DE ENTREGA: RECOGER EN PUNTO (GRATIS) VS DOMICILIO (CON VALOR ADICIONAL) -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-sage-800 mb-2">
+                                2. Modalidad de Entrega *
+                            </label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <label id="delivery-mode-card-pickup"
+                                       class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-sage-800 bg-sage-50/70 cursor-pointer transition">
+                                    <input type="radio" name="delivery-mode" value="pickup" checked
+                                           onchange="setClientDeliveryMode('pickup')"
+                                           class="mt-1 accent-sage-800 cursor-pointer">
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="text-xs sm:text-sm font-bold text-sage-900">Recoger en Punto Aroma</span>
+                                        </div>
+                                        <span class="inline-block mt-1 text-[11px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+                                            Sin costo adicional ($0)
+                                        </span>
+                                    </div>
+                                </label>
+
+                                <label id="delivery-mode-card-delivery"
+                                       class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-sage-900/15 bg-alabaster/60 hover:border-gold-500 cursor-pointer transition">
+                                    <input type="radio" name="delivery-mode" value="delivery"
+                                           onchange="setClientDeliveryMode('delivery')"
+                                           class="mt-1 accent-sage-800 cursor-pointer">
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="text-xs sm:text-sm font-bold text-sage-900">Entrega a Domicilio</span>
+                                        </div>
+                                        <span id="delivery-fee-pill" class="inline-block mt-1 text-[11px] font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
+                                            + $8.000 COP domicilio
+                                        </span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
                         <!-- Punto de Aroma -->
                         <div>
-                            <label for="input-punto" class="block text-xs font-bold uppercase tracking-wider text-sage-800 mb-1.5">
-                                Punto de Aroma (Punto de entrega) *
+                            <label for="input-punto" id="label-input-punto" class="block text-xs font-bold uppercase tracking-wider text-sage-800 mb-1.5">
+                                Punto de Aroma para Recoger (Sin costo adicional) *
                             </label>
                             <div class="relative">
-                                <select id="input-punto" required onchange="toggleCustomPuntoField()" class="w-full rounded-2xl border border-sage-900/15 bg-alabaster/70 px-4 py-3.5 text-sm text-sage-900 focus:outline-none focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 transition appearance-none">
+                                <select id="input-punto" required onchange="onClientPuntoChanged()" class="w-full rounded-2xl border border-sage-900/15 bg-alabaster/70 px-4 py-3.5 text-sm text-sage-900 focus:outline-none focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 transition appearance-none">
                                 </select>
                                 <i data-lucide="map-pin" class="w-4 h-4 text-gold-600 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                             </div>
+                            <p id="selected-punto-details" class="hidden text-xs text-sage-700 mt-1.5 bg-cream/70 px-3 py-2 rounded-xl border border-sage-900/10"></p>
                             <input type="text" id="input-punto-custom" placeholder="Escribe el nombre del Punto de Aroma..." class="hidden mt-2.5 w-full rounded-2xl border border-sage-900/15 bg-alabaster/70 px-4 py-3 text-sm text-sage-900 focus:outline-none focus:border-gold-500" />
+                        </div>
+
+                        <!-- Dirección de Domicilio (Solo visible si elige Entrega a Domicilio) -->
+                        <div id="client-delivery-address-wrapper" class="hidden space-y-2 bg-amber-50/60 border border-amber-300/70 rounded-2xl p-4">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="input-direccion-domicilio" class="block text-xs font-bold uppercase tracking-wider text-amber-950">
+                                    Dirección de Entrega a Domicilio *
+                                </label>
+                                <button type="button" onclick="openMapPickerModal('client')"
+                                        class="text-[11px] font-bold text-amber-900 hover:underline flex items-center gap-1 cursor-pointer">
+                                    <i data-lucide="map-pin" class="w-3 h-3"></i>
+                                    <span>Ajustar pin en mapa</span>
+                                </button>
+                            </div>
+                            <input type="text" id="input-direccion-domicilio"
+                                   placeholder="Ej. Calle 85 # 15-40, Apto 302, Barrio Chicó"
+                                   class="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-3 text-sm text-sage-900 focus:outline-none focus:border-gold-500" />
+                            <p class="text-[11px] text-amber-800">
+                                Incluye barrio, torre, apartamento o indicaciones para el mensajero.
+                            </p>
                         </div>
 
                         <!-- Nombre del Cliente -->
@@ -472,14 +571,68 @@
                             </div>
                         </div>
 
+                        <!-- 3. MÉTODO DE PAGO: PAGO AL RECIBIR VS PAGO ANTICIPADO CON WOMPI -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-sage-800 mb-2">
+                                3. Forma de Pago *
+                            </label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <label id="payment-mode-card-cod"
+                                       class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-sage-800 bg-sage-50/70 cursor-pointer transition">
+                                    <input type="radio" name="payment-mode" value="cod" checked
+                                           onchange="setClientPaymentMode('cod')"
+                                           class="mt-1 accent-sage-800 cursor-pointer">
+                                    <div>
+                                        <span class="block text-xs sm:text-sm font-bold text-sage-900">Pagar al Recibir</span>
+                                        <span class="block text-[11px] text-sage-600 mt-0.5">Efectivo o transferencia contra entrega</span>
+                                    </div>
+                                </label>
+
+                                <label id="payment-mode-card-wompi"
+                                       class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-sage-900/15 bg-alabaster/60 hover:border-indigo-500 cursor-pointer transition">
+                                    <input type="radio" name="payment-mode" value="wompi"
+                                           onchange="setClientPaymentMode('wompi')"
+                                           class="mt-1 accent-indigo-600 cursor-pointer">
+                                    <div>
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="text-xs sm:text-sm font-bold text-sage-900">Pago Anticipado</span>
+                                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">Wompi</span>
+                                        </div>
+                                        <span class="block text-[11px] text-sage-600 mt-0.5">PSE, Tarjetas, Nequi, Bancolombia</span>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <!-- Info visual de Wompi cuando se elige Pago Anticipado -->
+                            <div id="wompi-payment-info-box" class="hidden mt-3 rounded-2xl bg-indigo-50/80 border border-indigo-200 p-3.5 space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-extrabold text-xs flex items-center justify-center">W</span>
+                                        <div>
+                                            <span class="block text-xs font-bold text-indigo-950">Pasarela de Pagos Wompi</span>
+                                            <span class="block text-[11px] text-indigo-700">Al generar la orden se abrirá el checkout seguro de Wompi</span>
+                                        </div>
+                                    </div>
+                                    <i data-lucide="shield-check" class="w-5 h-5 text-indigo-600 shrink-0"></i>
+                                </div>
+                                <div>
+                                    <label for="input-email-wompi" class="block text-[11px] font-bold uppercase tracking-wider text-indigo-900 mb-1">
+                                        Correo Electrónico (Para comprobante Wompi) *
+                                    </label>
+                                    <input type="email" id="input-email-wompi" placeholder="tu.correo@ejemplo.com"
+                                           class="w-full rounded-xl border border-indigo-200 bg-white px-3.5 py-2.5 text-sm text-sage-900 focus:outline-none focus:border-indigo-500" />
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Botón Generar Orden -->
                         <div class="pt-3">
                             <button type="submit" id="btn-generar-orden" class="w-full py-4 px-6 rounded-2xl bg-sage-800 hover:bg-sage-900 active:scale-[0.99] text-white font-bold text-base shadow-xl shadow-sage-900/20 transition-all flex items-center justify-center gap-2.5 cursor-pointer">
-                                <i data-lucide="sparkles" class="w-5 h-5 text-gold-400"></i>
-                                <span id="btn-generar-orden-label">Generar Orden</span>
+                                <i id="btn-generar-orden-icon" data-lucide="sparkles" class="w-5 h-5 text-gold-400"></i>
+                                <span id="btn-generar-orden-label">Generar Orden (Pago al Recibir)</span>
                             </button>
-                            <p class="text-[11px] text-center text-sage-600 mt-2.5">
-                                Al generar tu orden recibirás tu número de pedido y se registrará en tiempo real en el sistema.
+                            <p id="checkout-submit-helper" class="text-[11px] text-center text-sage-600 mt-2.5">
+                                Al generar tu orden recibirás tu número de pedido y pagarás al momento de recibir.
                             </p>
                         </div>
                     </form>
@@ -525,6 +678,10 @@
                             <div class="flex justify-between text-sage-700">
                                 <span>Subtotal (<span id="checkout-subtotal-qty">0</span> Aroma Pons):</span>
                                 <span id="checkout-subtotal-amount" class="font-semibold text-sage-900">$0</span>
+                            </div>
+                            <div class="flex justify-between text-sage-700">
+                                <span id="checkout-delivery-label">Entrega (Recoger en Punto Aroma):</span>
+                                <span id="checkout-delivery-fee" class="font-semibold text-emerald-700">$0 (Gratis)</span>
                             </div>
                             <div id="discount-row" class="hidden flex justify-between text-emerald-700 font-medium">
                                 <span id="discount-label">Descuento cupón:</span>
@@ -572,8 +729,16 @@
                             <span id="receipt-name" class="font-semibold text-sage-900 text-right">-</span>
                         </div>
                         <div class="flex justify-between border-b border-sage-900/5 pb-2">
+                            <span class="text-sage-600">Modalidad de entrega:</span>
+                            <span id="receipt-delivery-mode" class="font-semibold text-sage-900 text-right">-</span>
+                        </div>
+                        <div class="flex justify-between border-b border-sage-900/5 pb-2">
                             <span class="text-sage-600">Punto de Aroma:</span>
                             <span id="receipt-punto" class="font-semibold text-sage-900 text-right">-</span>
+                        </div>
+                        <div id="receipt-address-row" class="hidden flex justify-between border-b border-sage-900/5 pb-2 gap-3">
+                            <span class="text-sage-600 shrink-0">Dirección domicilio:</span>
+                            <span id="receipt-address" class="font-semibold text-sage-900 text-right">-</span>
                         </div>
                         <div class="flex justify-between border-b border-sage-900/5 pb-2">
                             <span class="text-sage-600">Referencia:</span>
@@ -583,6 +748,10 @@
                             <span class="text-sage-600">Celular:</span>
                             <span id="receipt-celular" class="font-semibold text-sage-900 text-right">-</span>
                         </div>
+                        <div class="flex justify-between border-b border-sage-900/5 pb-2">
+                            <span class="text-sage-600">Forma de pago:</span>
+                            <span id="receipt-payment-mode" class="font-bold text-indigo-800 text-right">-</span>
+                        </div>
                         <div class="pt-1">
                             <span class="text-sage-600 block text-xs uppercase tracking-wider font-bold mb-1">Aroma Pons Solicitados:</span>
                             <p id="receipt-aromas" class="font-semibold text-sage-900 bg-cream/70 p-2.5 rounded-xl text-xs sm:text-sm leading-relaxed">-</p>
@@ -591,6 +760,27 @@
                             <span class="font-bold text-sage-900">Valor Total:</span>
                             <span id="receipt-total" class="font-serif text-2xl font-bold text-sage-900">$0</span>
                         </div>
+                    </div>
+
+                    <!-- Panel Wompi en el recibo si el cliente seleccionó Pago Anticipado -->
+                    <div id="receipt-wompi-box" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-4 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-indigo-950 flex items-center gap-1.5">
+                                <span class="w-5 h-5 rounded bg-indigo-600 text-white text-[11px] flex items-center justify-center">W</span>
+                                Pasarela de Pagos Wompi
+                            </span>
+                            <span id="receipt-wompi-status-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                                Pendiente de pago
+                            </span>
+                        </div>
+                        <p class="text-xs text-indigo-900">
+                            Completa tu pago anticipado de forma segura en Wompi con PSE, Tarjeta, Nequi o Bancolombia.
+                        </p>
+                        <button type="button" id="receipt-wompi-pay-btn" onclick="openWompiCheckoutForLastOrder()"
+                                class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="credit-card" class="w-4 h-4"></i>
+                            <span>Ir a Pagar en Wompi ahora</span>
+                        </button>
                     </div>
 
                     <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
@@ -711,7 +901,8 @@
                             class="text-lg sm:text-xl font-extrabold text-slate-900 truncate cursor-pointer hover:text-brand-600 transition-colors">
                             Aromas de vida
                         </h1>
-                        <button type="button" onclick="openBusinessNameModal()" aria-label="Editar nombre del negocio"
+                        <button type="button" id="edit-business-name-btn" onclick="openBusinessNameModal()" aria-label="Editar nombre del negocio"
+                                title="Editar nombre del negocio (Solo Administrador)"
                                 class="p-1.5 text-slate-400 hover:text-brand-600 hover:bg-slate-100 rounded-lg transition-colors shrink-0 cursor-pointer">
                             <i data-lucide="pencil" class="w-4 h-4"></i>
                         </button>
@@ -740,23 +931,23 @@
 
                 <button type="button" id="toggle-storage-banner-btn" onclick="toggleStorageBanner()"
                         title="Mostrar u ocultar panel de estado del archivo Excel (.xlsx)"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-all active:scale-95 cursor-pointer">
+                        class="excel-admin-only inline-flex items-center gap-1.5 px-2.5 py-2 text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-all active:scale-95 cursor-pointer">
                     <i data-lucide="database" class="w-4 h-4 shrink-0 text-slate-600"></i>
                     <span class="hidden md:inline">Excel</span>
                 </button>
 
-                <button type="button" onclick="selectExcelDestination()"
+                <button type="button" id="save-excel-btn" onclick="selectExcelDestination()"
                         title="Seleccionar archivo Excel (.xlsx) donde se guardarán los registros automáticamente"
-                        class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-all active:scale-95 cursor-pointer">
+                        class="excel-admin-only inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-all active:scale-95 cursor-pointer">
                     <i data-lucide="folder-down" class="w-4 h-4 shrink-0"></i>
                     <span>Guardar en...</span>
                 </button>
 
-                <label for="excelFileInput"
+                <label for="excelFileInput" id="open-excel-label"
                        role="button"
                        tabindex="0"
                        title="Abrir e importar pedidos desde un archivo Excel (.xlsx, .xls, .csv)"
-                       class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-all active:scale-95 cursor-pointer select-none">
+                       class="excel-admin-only inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-all active:scale-95 cursor-pointer select-none">
                     <i data-lucide="folder-open" class="w-4 h-4 shrink-0 text-slate-600"></i>
                     <span class="hidden sm:inline">Abrir archivo</span>
                 </label>
@@ -1258,6 +1449,18 @@
                 </div>
 
                 <div class="flex items-center gap-2 flex-wrap">
+                    <div id="bulk-punto-assign-box" class="hidden items-center gap-1.5 bg-white border border-indigo-200 rounded-xl px-2 py-1 shadow-2xs">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-indigo-600 shrink-0"></i>
+                        <select id="bulk-punto-select" aria-label="Seleccionar Punto de Aroma para pedidos seleccionados"
+                                class="text-xs font-semibold text-indigo-950 bg-transparent focus:outline-none cursor-pointer max-w-[190px]">
+                            <option value="">Sin punto asignado</option>
+                        </select>
+                        <button type="button" onclick="applyBulkPuntoAroma()"
+                                class="px-2.5 py-1 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-all active:scale-95 cursor-pointer">
+                            Asignar Punto
+                        </button>
+                    </div>
+
                     <button type="button" onclick="openSupplierOrderModal()"
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-orange-600 hover:bg-orange-700 rounded-xl shadow-2xs transition-all active:scale-95 cursor-pointer">
                         <i data-lucide="hash" class="w-3.5 h-3.5"></i>
@@ -1401,18 +1604,70 @@
 
             <!-- SUBTAB 2: VALORES & CUPONES -->
             <div id="cc-subtab-pricing" class="hidden space-y-5 max-w-4xl">
-                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Valor por Unidad en App Cliente (COP)</h3>
-                    <div class="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-                        <div class="relative w-full sm:w-64">
-                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-500">$</span>
-                            <input type="number" id="admin-unit-price-input" min="1000" step="500"
-                                   class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-8 pr-4 py-2.5 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white" />
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Valor por Unidad en App Cliente (COP)</h3>
+                        <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+                            <div class="relative flex-1">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-500">$</span>
+                                <input type="number" id="admin-unit-price-input" min="1000" step="500"
+                                       class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-8 pr-4 py-2.5 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white" />
+                            </div>
+                            <button type="button" onclick="adminSaveUnitPrice()"
+                                    class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                                Guardar
+                            </button>
                         </div>
-                        <button type="button" onclick="adminSaveUnitPrice()"
-                                class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
-                            Guardar Nuevo Valor
-                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Valor Adicional de Domicilio (COP)</h3>
+                        <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+                            <div class="relative flex-1">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-500">$</span>
+                                <input type="number" id="admin-delivery-fee-input" min="0" step="500"
+                                       class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-8 pr-4 py-2.5 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white" />
+                            </div>
+                            <button type="button" onclick="adminSaveDeliveryFee()"
+                                    class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                                Guardar Domicilio
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuración Pasarela de Pagos Wompi -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-indigo-200 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
+                                <span class="w-5 h-5 rounded bg-indigo-600 text-white text-[11px] flex items-center justify-center">W</span>
+                                Configuración Pasarela de Pagos Wompi
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Ingresa tu Llave Pública de Wompi (<code>pub_prod_...</code> o <code>pub_test_...</code>) para conectar el pago anticipado de los clientes.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                        <div class="sm:col-span-5">
+                            <label for="admin-wompi-public-key" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                                Llave Pública Wompi (Public Key)
+                            </label>
+                            <input type="text" id="admin-wompi-public-key" placeholder="pub_prod_xxxxxxxxxxxx"
+                                   class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+                        </div>
+                        <div class="sm:col-span-5">
+                            <label for="admin-wompi-redirect-url" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                                URL de Retorno tras Pago (Opcional)
+                            </label>
+                            <input type="url" id="admin-wompi-redirect-url" placeholder="https://tu-tienda.com/"
+                                   class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+                        </div>
+                        <div class="sm:col-span-2">
+                            <button type="button" onclick="adminSaveWompiConfig()"
+                                    class="w-full px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                                Guardar
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -1947,20 +2202,24 @@
 
             <div class="p-4 sm:p-5 space-y-5 max-h-[82vh] overflow-y-auto">
                 <!-- Tarjetas Resumen de Rentabilidad -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                     <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
                         <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Total Recaudado</p>
                         <p id="prof-summary-recaudado" class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-1">$ 0</p>
+                    </div>
+                    <div class="bg-amber-50/80 border border-amber-300 rounded-xl p-3.5">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Pendiente por Recaudar</p>
+                        <p id="prof-summary-pendiente-recaudar" class="text-lg sm:text-xl font-extrabold text-amber-700 mt-1">$ 0</p>
                     </div>
                     <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3.5">
                         <p class="text-[11px] font-bold uppercase tracking-wider text-rose-800">Pagado Proveedor + Log.</p>
                         <p id="prof-summary-costos-ordenes" class="text-lg sm:text-xl font-extrabold text-rose-700 mt-1">$ 0</p>
                     </div>
-                    <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5">
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Otros Costos Extra</p>
-                        <p id="prof-summary-otros-costos" class="text-lg sm:text-xl font-extrabold text-amber-700 mt-1">$ 0</p>
+                    <div class="bg-orange-50/70 border border-orange-200 rounded-xl p-3.5">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-orange-800">Otros Costos Extra</p>
+                        <p id="prof-summary-otros-costos" class="text-lg sm:text-xl font-extrabold text-orange-700 mt-1">$ 0</p>
                     </div>
-                    <div id="prof-summary-ganancia-card" class="bg-brand-50 border-2 border-brand-500 rounded-xl p-3.5">
+                    <div id="prof-summary-ganancia-card" class="col-span-2 sm:col-span-1 bg-brand-50 border-2 border-brand-500 rounded-xl p-3.5">
                         <p class="text-[11px] font-bold uppercase tracking-wider text-brand-900">Ganancia Bruta Neta</p>
                         <p id="prof-summary-ganancia" class="text-lg sm:text-xl font-extrabold text-brand-700 mt-1">$ 0</p>
                     </div>
@@ -2029,11 +2288,12 @@
 
                 <!-- Tabla Principal por Pedido al Proveedor -->
                 <div class="overflow-x-auto table-scroll border border-slate-200 rounded-xl">
-                    <table class="w-full text-left border-collapse min-w-[760px]">
+                    <table class="w-full text-left border-collapse min-w-[880px]">
                         <thead>
                             <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                                 <th class="py-3 px-4">Pedido al Proveedor</th>
                                 <th class="py-3 px-4 text-right">Valor Total Recaudado</th>
+                                <th class="py-3 px-4 text-right">Pendiente por Recaudar</th>
                                 <th class="py-3 px-4 text-right">Valor Pagado por el Pedido</th>
                                 <th class="py-3 px-4 text-right">Valor Pagado Logístico</th>
                                 <th class="py-3 px-4 text-right">Total Ganancia Bruta</th>
@@ -2144,13 +2404,59 @@
                             </select>
                         </div>
 
-                        <div id="new-user-punto-wrapper" class="sm:col-span-2">
-                            <label for="new-user-punto" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">
-                                Punto de Aroma Asignado (Solo verá pedidos de este punto) *
-                            </label>
-                            <select id="new-user-punto"
-                                    class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            </select>
+                        <div id="new-user-punto-wrapper" class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-brand-200/70">
+                            <div>
+                                <label for="new-user-punto" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                                    Punto de Aroma Asignado (Solo verá pedidos de este punto) *
+                                </label>
+                                <input type="text" id="new-user-punto" list="puntos-aroma-datalist"
+                                       placeholder="Ej. Punto Aroma — Sede Norte"
+                                       class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <datalist id="puntos-aroma-datalist"></datalist>
+                            </div>
+
+                            <div>
+                                <label for="new-user-telefono" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                                    Teléfono del Punto de Aroma
+                                </label>
+                                <input type="tel" id="new-user-telefono"
+                                       placeholder="Ej. 300 456 7890"
+                                       class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+
+                            <div>
+                                <label for="new-user-direccion" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                                    Dirección del Punto de Aroma
+                                </label>
+                                <input type="text" id="new-user-direccion"
+                                       placeholder="Ej. Calle 85 # 15-40, Local 102"
+                                       class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between gap-1 mb-1">
+                                    <label for="new-user-maps-url" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                                        Ubicación Google Maps
+                                    </label>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" onclick="detectDeviceLocationForTarget('new')"
+                                                title="Detectar ubicación actual del dispositivo"
+                                                class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md transition cursor-pointer">
+                                            <i data-lucide="locate-fixed" class="w-3 h-3"></i>
+                                            <span>Mi ubicación</span>
+                                        </button>
+                                        <button type="button" onclick="openMapPickerModal('new')"
+                                                title="Abrir mapa interactivo para ubicar y seleccionar"
+                                                class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold text-brand-800 bg-brand-50 hover:bg-brand-100 border border-brand-200 rounded-md transition cursor-pointer">
+                                            <i data-lucide="map" class="w-3 h-3"></i>
+                                            <span>Mapa</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <input type="url" id="new-user-maps-url"
+                                       placeholder="https://maps.google.com/?q=..."
+                                       class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
                         </div>
                     </div>
 
@@ -2203,7 +2509,105 @@
         </div>
     </div>
 
+
     </div><!-- FIN #app-shell -->
+
+    <!-- MODAL INTERACTIVO: SELECCIONAR UBICACIÓN EN MAPA -->
+    <div id="map-picker-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/75 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden my-auto">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-900 text-white">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="p-2 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 shrink-0">
+                        <i data-lucide="map-pin" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-base sm:text-lg font-extrabold truncate">Ubicar y Seleccionar en el Mapa</h3>
+                        <p id="map-picker-subtitle" class="text-xs text-slate-300 truncate">Busca una dirección/lugar o ajusta coordenadas y confirma el enlace de Google Maps</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeMapPickerModal()"
+                        class="p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg shrink-0 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-4">
+                <!-- Barra de búsqueda de dirección / lugar + botón ubicación del dispositivo -->
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" id="map-search-query"
+                               onkeydown="if(event.key==='Enter'){event.preventDefault();searchMapLocationByQuery();}"
+                               placeholder="Buscar dirección, barrio o punto de referencia..."
+                               class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                    </div>
+                    <button type="button" onclick="searchMapLocationByQuery()"
+                            class="px-3.5 py-2 text-xs sm:text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition cursor-pointer shrink-0">
+                        Buscar
+                    </button>
+                    <button type="button" onclick="useDeviceLocationInMapModal()"
+                            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition cursor-pointer shrink-0">
+                        <i data-lucide="locate-fixed" class="w-4 h-4"></i>
+                        <span>Mi Ubicación</span>
+                    </button>
+                </div>
+
+                <!-- Resultados de búsqueda (si hay coincidencias) -->
+                <div id="map-search-results" class="hidden max-h-36 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl bg-slate-50 text-xs"></div>
+
+                <!-- Vista previa embebida del mapa -->
+                <div class="relative w-full h-64 sm:h-72 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
+                    <iframe id="map-picker-iframe"
+                            class="w-full h-full border-0"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            title="Vista previa de ubicación en mapa"></iframe>
+                </div>
+
+                <!-- Coordenadas y Enlace Google Maps generado -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="map-picker-lat" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                            Latitud
+                        </label>
+                        <input type="text" id="map-picker-lat" onchange="onManualCoordsChanged()"
+                               class="w-full px-3 py-2 text-xs sm:text-sm font-mono bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label for="map-picker-lng" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                            Longitud
+                        </label>
+                        <input type="text" id="map-picker-lng" onchange="onManualCoordsChanged()"
+                               class="w-full px-3 py-2 text-xs sm:text-sm font-mono bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Enlace Google Maps a guardar</span>
+                        <span id="map-picker-generated-url" class="font-mono text-slate-800 break-all">-</span>
+                    </div>
+                    <a id="map-picker-open-gmaps" href="#" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1 font-bold text-brand-700 hover:underline shrink-0">
+                        <span>Abrir en Google Maps</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2.5">
+                <button type="button" onclick="closeMapPickerModal()"
+                        class="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-xl transition cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="button" onclick="confirmSelectedMapLocation()"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition cursor-pointer">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>Seleccionar Ubicación</span>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Notificación Toast Flotante -->
     <div id="toast" class="fixed bottom-24 left-5 sm:left-auto sm:right-24 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 max-w-sm">
@@ -2256,6 +2660,9 @@
         const SAMPLE_CANVA_VIDEO_URL = "https://www.canva.com/design/DAHclSP_RDM/hfs2RxJyXh7e3h8JrFeq2Q/watch";
         const DEFAULT_CLIENT_CONFIG = {
             unitPrice: 35000,
+            deliveryFee: 8000,
+            wompiPublicKey: '',
+            wompiRedirectUrl: '',
             puntosAroma: [
                 "Punto Aroma — Sede Principal",
                 "Punto Aroma — Zona Norte",
@@ -2481,6 +2888,10 @@
         let gainNode = null;
         let lastGeneratedOrder = null;
         let knownOrderIds = new Set();
+        let publicPuntosDirectory = {};
+        let clientGeoCoords = null;
+        let clientDeliveryMode = 'pickup';
+        let clientPaymentMode = 'cod';
         let initialOrdersSnapshotLoaded = false;
 
         // Claves de almacenamiento local en el navegador
@@ -2520,8 +2931,8 @@
         // ==========================================
         function switchMainView(viewName) {
             const isAdmin = currentUserProfile && currentUserProfile.role === 'admin';
-            if (viewName === 'client-config' && !isAdmin) {
-                viewName = 'consolidados';
+            if (!isAdmin) {
+                viewName = 'pedidos';
             }
             currentMainView = ['pedidos', 'client-config'].includes(viewName) ? viewName : 'consolidados';
 
@@ -2541,7 +2952,10 @@
             viewPedidos.classList.toggle('hidden', currentMainView !== 'pedidos');
             if (viewClientConfig) viewClientConfig.classList.toggle('hidden', currentMainView !== 'client-config');
 
-            btnConsolidados.className = currentMainView === 'consolidados' ? activeCls : inactiveCls;
+            if (btnConsolidados) {
+                btnConsolidados.className = currentMainView === 'consolidados' ? activeCls : inactiveCls;
+                if (!isAdmin) btnConsolidados.classList.add('hidden');
+            }
             btnPedidos.className = currentMainView === 'pedidos' ? activeCls : inactiveCls;
 
             if (btnClientConfig && isAdmin) {
@@ -3168,6 +3582,7 @@
                 'Pedido al Proveedor',
                 'Pedidos Asociados',
                 'Valor Total Recaudado',
+                'Pendiente por Recaudar',
                 'Valor Pagado por el Pedido',
                 'Valor Pagado Logístico',
                 'Otros Costos Asociados',
@@ -3177,6 +3592,7 @@
                 g.label,
                 g.orderCount,
                 g.recaudado,
+                g.pendienteRecaudar,
                 g.pagadoPedido,
                 g.pagadoLogistico,
                 g.otrosCostosGrupo,
@@ -3462,6 +3878,9 @@
                         email: info.email || '',
                         role: info.role === 'admin' ? 'admin' : 'user',
                         puntoAroma: info.puntoAroma || '',
+                        direccion: info.direccion || '',
+                        telefono: info.telefono || '',
+                        ubicacionMaps: info.ubicacionMaps || '',
                         activo: info.activo !== false,
                         fechaCreacion: info.fechaCreacion || ''
                     }));
@@ -3524,6 +3943,7 @@
                     const colIdx = {
                         no: headerRow.findIndex(h => h === 'no' || h === 'no.' || h.startsWith('no.') || h.includes('numero') || h.includes('número')),
                         tipo: headerRow.findIndex(h => h === 'tipo'),
+                        puntoAroma: headerRow.findIndex(h => h.includes('punto')),
                         ordenProveedor: headerRow.findIndex(h => h.includes('proveedor') || h.includes('orden prov')),
                         nombre: headerRow.findIndex(h => h.includes('nombre') || h.includes('cliente')),
                         referencia: headerRow.findIndex(h => h.includes('referencia') || h.includes('producto')),
@@ -3622,12 +4042,14 @@
                             : new Date().toLocaleDateString('es-CO');
                         const loadedHistory = historyByOrderNo.get(noVal) || [];
 
+                        const puntoAroma = colIdx.puntoAroma !== -1 ? String(row[colIdx.puntoAroma] || '').trim() : '';
                         const orderObj = {
-                            id: `ord-imp-${Date.now()}-${idx}`,
+                            id: `ord-imp-${noVal}`,
                             no: noVal,
                             nombre,
                             referencia,
                             celular,
+                            puntoAroma,
                             ordenProveedor,
                             aromasItems: normalizeAromasItems(aromasRaw),
                             valor,
@@ -3649,11 +4071,92 @@
                         return;
                     }
 
-                    orders = importedOrders;
+                    // Cargar costos y rentabilidad si existe la hoja Rentabilidad_Costos
+                    let importedSupplierCostsCount = 0;
+                    let importedOtherCostsCount = 0;
+                    if (workbook.SheetNames.includes('Rentabilidad_Costos')) {
+                        const profSheet = workbook.Sheets['Rentabilidad_Costos'];
+                        const profRows = XLSX.utils.sheet_to_json(profSheet, { header: 1, defval: '' });
+                        const profHeader = (profRows[0] || []).map(h => String(h || '').trim().toLowerCase());
+                        const idxPagadoPedido = profHeader.findIndex(h => h.includes('pagado por el pedido'));
+                        const idxPagadoLog = profHeader.findIndex(h => h.includes('logístico') || h.includes('logistico'));
+                        const colPedido = idxPagadoPedido !== -1 ? idxPagadoPedido : 3;
+                        const colLog = idxPagadoLog !== -1 ? idxPagadoLog : 4;
+
+                        const parsedSupplierCosts = {};
+                        const parsedOtherCosts = [];
+                        let readingOtherCosts = false;
+
+                        profRows.slice(1).forEach((pRow, pIdx) => {
+                            if (!pRow || pRow.every(c => String(c || '').trim() === '')) return;
+                            const col0 = String(pRow[0] || '').trim();
+                            if (!col0) return;
+
+                            if (col0.toUpperCase() === 'OTROS COSTOS REGISTRADOS') {
+                                readingOtherCosts = true;
+                                return;
+                            }
+
+                            if (!readingOtherCosts) {
+                                const groupKey = col0.toLowerCase() === 'sin orden asignada' ? '__SIN_ORDEN__' : col0;
+                                const pedidoPagado = parseCurrencyValue(pRow[colPedido]);
+                                const logisticoPagado = parseCurrencyValue(pRow[colLog]);
+                                if (pedidoPagado > 0 || logisticoPagado > 0 || groupKey !== '__SIN_ORDEN__') {
+                                    parsedSupplierCosts[groupKey] = {
+                                        pedidoPagado,
+                                        logisticoPagado
+                                    };
+                                    importedSupplierCostsCount++;
+                                }
+                            } else {
+                                const rawAssoc = String(pRow[1] || '').trim();
+                                let assocKey = '';
+                                if (rawAssoc.toLowerCase() === 'sin orden asignada') {
+                                    assocKey = '__SIN_ORDEN__';
+                                } else if (rawAssoc.toLowerCase() !== 'general del negocio') {
+                                    assocKey = rawAssoc;
+                                }
+                                const valorCosto = parseCurrencyValue(pRow[2]);
+                                const fechaCosto = String(pRow[3] || '').trim() || new Date().toLocaleDateString('es-CO');
+                                if (valorCosto > 0) {
+                                    parsedOtherCosts.push({
+                                        id: `cost-imp-${Date.now()}-${pIdx}`,
+                                        concepto: col0,
+                                        ordenProveedor: assocKey,
+                                        valor: valorCosto,
+                                        fecha: fechaCosto
+                                    });
+                                    importedOtherCostsCount++;
+                                }
+                            }
+                        });
+
+                        if (Object.keys(parsedSupplierCosts).length > 0 || parsedOtherCosts.length > 0) {
+                            supplierOrderCosts = parsedSupplierCosts;
+                            otherCosts = parsedOtherCosts;
+                        }
+                    }
+
+                    // Normalizar IDs estables por número de pedido para evitar duplicados al reimportar
+                    const normalizedMap = {};
+                    importedOrders.forEach(o => {
+                        const stableId = `ord-imp-${o.no}`;
+                        o.id = stableId;
+                        normalizedMap[stableId] = o;
+                    });
+
+                    orders = Object.values(normalizedMap);
+                    knownOrderIds = new Set(orders.map(o => o.id));
                     clearSelection();
                     renderAll();
+
+                    await set(ref(db, 'pedidos'), normalizedMap);
                     await saveOrdersToStorage(true);
-                    showToast(`${orders.length} registros cargados desde "${file.name}"`);
+
+                    const extraCostMsg = importedSupplierCostsCount > 0
+                        ? ` y costos de ${importedSupplierCostsCount} órdenes al proveedor`
+                        : '';
+                    showToast(`${orders.length} registros${extraCostMsg} cargados desde "${file.name}"`);
                 } catch (err) {
                     console.error('Error al importar Excel:', err);
                     showToast('Error al leer el archivo Excel seleccionado', 'rose');
@@ -3670,7 +4173,7 @@
         function computeSupplierProfitabilityGroups() {
             const groupsMap = new Map();
 
-            // Agrupar pedidos activos por número de orden de proveedor
+            // Agrupar pedidos por número de orden de proveedor
             orders.forEach(order => {
                 const rawCode = String(order.ordenProveedor || '').trim();
                 const key = rawCode !== '' ? rawCode : '__SIN_ORDEN__';
@@ -3681,14 +4184,18 @@
                         key,
                         label,
                         orderCount: 0,
-                        recaudado: 0
+                        recaudado: 0,
+                        pendienteRecaudar: 0
                     });
                 }
 
                 const g = groupsMap.get(key);
+                const val = Number(order.valor) || 0;
                 g.orderCount += 1;
                 if (order.pagado) {
-                    g.recaudado += Number(order.valor) || 0;
+                    g.recaudado += val;
+                } else if (val > 0) {
+                    g.pendienteRecaudar += val;
                 }
             });
 
@@ -3699,7 +4206,8 @@
                         key,
                         label: key === '__SIN_ORDEN__' ? 'Sin orden asignada' : key,
                         orderCount: 0,
-                        recaudado: 0
+                        recaudado: 0,
+                        pendienteRecaudar: 0
                     });
                 }
             });
@@ -3822,6 +4330,7 @@
             const groups = computeSupplierProfitabilityGroups();
 
             let totalRecaudado = 0;
+            let totalPendienteRecaudar = 0;
             let totalPagadoPedido = 0;
             let totalPagadoLogistico = 0;
             let totalOtrosCostos = otherCosts.reduce((sum, c) => sum + (Number(c.valor) || 0), 0);
@@ -3829,7 +4338,7 @@
             if (groups.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="5" class="py-8 px-4 text-center text-slate-500 text-xs sm:text-sm">
+                        <td colspan="6" class="py-8 px-4 text-center text-slate-500 text-xs sm:text-sm">
                             Aún no hay pedidos registrados para agrupar por orden de proveedor.
                         </td>
                     </tr>
@@ -3837,6 +4346,7 @@
             } else {
                 tbody.innerHTML = groups.map(g => {
                     totalRecaudado += g.recaudado;
+                    totalPendienteRecaudar += g.pendienteRecaudar;
                     totalPagadoPedido += g.pagadoPedido;
                     totalPagadoLogistico += g.pagadoLogistico;
 
@@ -3863,6 +4373,9 @@
                             </td>
                             <td class="py-3 px-4 text-right font-bold text-emerald-700 whitespace-nowrap">
                                 ${formatMoney(g.recaudado)}
+                            </td>
+                            <td class="py-3 px-4 text-right font-bold ${g.pendienteRecaudar > 0 ? 'text-amber-700' : 'text-slate-400'} whitespace-nowrap">
+                                ${formatMoney(g.pendienteRecaudar)}
                             </td>
                             <td class="py-3 px-4 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center justify-end relative">
@@ -3906,6 +4419,7 @@
                         Totales Consolidados ${totalOtrosCostos > 0 ? `<span class="block text-[11px] font-semibold text-amber-700 normal-case">Incluye otros costos: -${formatMoney(totalOtrosCostos)}</span>` : ''}
                     </td>
                     <td class="py-3.5 px-4 text-right text-emerald-700 whitespace-nowrap">${formatMoney(totalRecaudado)}</td>
+                    <td class="py-3.5 px-4 text-right text-amber-700 whitespace-nowrap">${formatMoney(totalPendienteRecaudar)}</td>
                     <td class="py-3.5 px-4 text-right text-rose-700 whitespace-nowrap">${formatMoney(totalPagadoPedido)}</td>
                     <td class="py-3.5 px-4 text-right text-rose-700 whitespace-nowrap">${formatMoney(totalPagadoLogistico)}</td>
                     <td class="py-3.5 px-4 text-right whitespace-nowrap ${gananciaBrutaTotal >= 0 ? 'text-brand-700' : 'text-rose-700'}">
@@ -3916,6 +4430,8 @@
 
             // Actualizar tarjetas superiores del modal privado
             document.getElementById('prof-summary-recaudado').textContent = formatMoney(totalRecaudado);
+            const pendingSummaryEl = document.getElementById('prof-summary-pendiente-recaudar');
+            if (pendingSummaryEl) pendingSummaryEl.textContent = formatMoney(totalPendienteRecaudar);
             document.getElementById('prof-summary-costos-ordenes').textContent = formatMoney(totalPagadoPedido + totalPagadoLogistico);
             document.getElementById('prof-summary-otros-costos').textContent = formatMoney(totalOtrosCostos);
 
@@ -4735,6 +5251,29 @@
             }
 
             bar.classList.remove('hidden');
+
+            const bulkPuntoBox = document.getElementById('bulk-punto-assign-box');
+            const bulkPuntoSelect = document.getElementById('bulk-punto-select');
+            const isAdmin = currentUserProfile && currentUserProfile.role === 'admin';
+            if (bulkPuntoBox && bulkPuntoSelect) {
+                if (isAdmin) {
+                    const puntos = Array.from(new Set([
+                        ...(appConfig.puntosAroma || []),
+                        ...orders.map(o => String(o.puntoAroma || '').trim()).filter(Boolean)
+                    ])).sort((a, b) => a.localeCompare(b, 'es'));
+                    const prevVal = bulkPuntoSelect.value;
+                    bulkPuntoSelect.innerHTML = '<option value="">Sin punto asignado</option>' +
+                        puntos.map(p => `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join('');
+                    if (prevVal === '' || puntos.includes(prevVal)) {
+                        bulkPuntoSelect.value = prevVal;
+                    }
+                    bulkPuntoBox.classList.remove('hidden');
+                    bulkPuntoBox.classList.add('inline-flex');
+                } else {
+                    bulkPuntoBox.classList.add('hidden');
+                    bulkPuntoBox.classList.remove('inline-flex');
+                }
+            }
             countEl.textContent = count;
             labelEl.textContent = count === 1 ? 'pedido seleccionado' : 'pedidos seleccionados';
 
@@ -4819,6 +5358,55 @@
                 console.warn('Error actualizando órdenes en lote en Firebase:', e);
             }
             showToast(`Orden proveedor "${code}" asignada a ${updatedCount} ${updatedCount === 1 ? 'pedido' : 'pedidos'}`);
+        }
+
+        async function applyBulkPuntoAroma() {
+            if (!currentUserProfile || currentUserProfile.role !== 'admin') {
+                showToast('Solo el Administrador puede asignar pedidos a Puntos de Aroma');
+                return;
+            }
+            if (selectedOrderIds.size === 0) return;
+
+            const sel = document.getElementById('bulk-punto-select');
+            const chosenPunto = sel ? String(sel.value || '').trim() : '';
+
+            let updatedCount = 0;
+            const updates = {};
+            const newlyAssignedOrders = [];
+            orders.forEach(order => {
+                if (!selectedOrderIds.has(order.id)) return;
+                const history = ensureOrderStatusHistory(order);
+                order.puntoAroma = chosenPunto;
+                history.push(createHistoryEntry(
+                    chosenPunto ? `Punto asignado: ${chosenPunto}` : 'Punto de Aroma removido',
+                    chosenPunto
+                        ? `Pedido asignado al Punto de Aroma "${chosenPunto}"`
+                        : 'Se quitó el Punto de Aroma asignado',
+                    order.entregado,
+                    order.pagado,
+                    order.porOrdenar
+                ));
+                order.statusHistory = history;
+                updates[`pedidos/${order.id}`] = order;
+                if (chosenPunto) newlyAssignedOrders.push(order);
+                updatedCount++;
+            });
+
+            clearSelection();
+            renderAll();
+            try {
+                await update(ref(db), updates);
+                if (excelFileHandle) await writeExcelToLinkedHandle(true);
+            } catch (e) {
+                console.warn('Error asignando Punto de Aroma en lote en Firebase:', e);
+            }
+            if (chosenPunto && newlyAssignedOrders.length > 0) {
+                await triggerPuntoNotifications(chosenPunto, newlyAssignedOrders);
+                renderAll();
+            }
+            showToast(chosenPunto
+                ? `${updatedCount} ${updatedCount === 1 ? 'pedido asignado' : 'pedidos asignados'} a "${chosenPunto}"`
+                : `Punto de Aroma removido de ${updatedCount} ${updatedCount === 1 ? 'pedido' : 'pedidos'}`);
         }
 
         async function bulkArchiveSelected(archiveState) {
@@ -5570,9 +6158,17 @@
             const savedOrCreatedOrder = id
                 ? orders.find(o => o.id === id)
                 : orders[orders.length - 1];
+            const prevPuntoBeforeSave = id
+                ? String((orders.find(o => o.id === id) || {}).puntoAroma || '').trim()
+                : '';
+            const shouldNotifyPunto = Boolean(puntoAroma) && (!id || prevPuntoBeforeSave !== puntoAroma);
             closeOrderModal();
             renderAll();
             await saveOrdersToStorage(true, savedOrCreatedOrder);
+            if (shouldNotifyPunto && savedOrCreatedOrder) {
+                await triggerPuntoNotifications(puntoAroma, [savedOrCreatedOrder]);
+                renderAll();
+            }
         }
 
         // Sonido suave de notificación para nuevos pedidos en tiempo real
@@ -5717,6 +6313,10 @@
         }
 
         function openBusinessNameModal() {
+            if (!currentUserProfile || currentUserProfile.role !== 'admin') {
+                showToast('Solo el Administrador puede modificar el nombre de la aplicación');
+                return;
+            }
             const currentName = document.getElementById('business-name-display').textContent.trim();
             document.getElementById('business-name-input').value = currentName;
             const modal = document.getElementById('business-modal');
@@ -5732,6 +6332,11 @@
 
         async function saveBusinessName(event) {
             event.preventDefault();
+            if (!currentUserProfile || currentUserProfile.role !== 'admin') {
+                showToast('Solo el Administrador puede modificar el nombre de la aplicación');
+                closeBusinessNameModal();
+                return;
+            }
             const newName = document.getElementById('business-name-input').value.trim();
             if (!newName) return;
             localStorage.setItem(STORAGE_KEY_BUSINESS, newName);
@@ -5894,37 +6499,61 @@
                 opBanner.classList.add('hidden');
             }
 
-            // Mostrar botón "Usuarios", "Rentabilidad y Costos" y pestaña "Config. App Cliente" SOLO para Administrador
+            // Mostrar botón "Usuarios", "Rentabilidad y Costos", "Consolidados" y "Config. App Cliente" SOLO para Administrador
             const adminUsersBtn = document.getElementById('admin-users-btn');
             const profBtn = document.getElementById('profitability-open-btn');
+            const navConsolidadosBtn = document.getElementById('nav-btn-consolidados');
             const navClientConfigBtn = document.getElementById('nav-btn-client-config');
             const bottomNavGrid = document.getElementById('bottom-nav-grid');
+
+            const editBrandBtn = document.getElementById('edit-business-name-btn');
+            const brandDisplayEl = document.getElementById('business-name-display');
+            const excelAdminBtns = document.querySelectorAll('.excel-admin-only');
 
             if (isAdmin) {
                 adminUsersBtn.classList.remove('hidden');
                 if (profBtn) profBtn.classList.remove('hidden');
+                if (editBrandBtn) editBrandBtn.classList.remove('hidden');
+                excelAdminBtns.forEach(el => el.classList.remove('hidden'));
+                if (brandDisplayEl) {
+                    brandDisplayEl.classList.add('cursor-pointer', 'hover:text-brand-600');
+                    brandDisplayEl.setAttribute('title', 'Toca para editar el nombre de tu negocio');
+                }
+                if (navConsolidadosBtn) {
+                    navConsolidadosBtn.classList.remove('hidden');
+                    navConsolidadosBtn.classList.add('flex');
+                }
                 if (navClientConfigBtn) {
                     navClientConfigBtn.classList.remove('hidden');
                     navClientConfigBtn.classList.add('flex');
                 }
                 if (bottomNavGrid) {
-                    bottomNavGrid.classList.remove('grid-cols-2');
+                    bottomNavGrid.classList.remove('grid-cols-1', 'grid-cols-2');
                     bottomNavGrid.classList.add('grid-cols-3');
                 }
             } else {
                 adminUsersBtn.classList.add('hidden');
                 if (profBtn) profBtn.classList.add('hidden');
+                if (editBrandBtn) editBrandBtn.classList.add('hidden');
+                excelAdminBtns.forEach(el => el.classList.add('hidden'));
+                toggleStorageBanner(false);
+                if (brandDisplayEl) {
+                    brandDisplayEl.classList.remove('cursor-pointer', 'hover:text-brand-600');
+                    brandDisplayEl.removeAttribute('title');
+                }
+                if (navConsolidadosBtn) {
+                    navConsolidadosBtn.classList.add('hidden');
+                    navConsolidadosBtn.classList.remove('flex');
+                }
                 if (navClientConfigBtn) {
                     navClientConfigBtn.classList.add('hidden');
                     navClientConfigBtn.classList.remove('flex');
                 }
                 if (bottomNavGrid) {
-                    bottomNavGrid.classList.remove('grid-cols-3');
-                    bottomNavGrid.classList.add('grid-cols-2');
+                    bottomNavGrid.classList.remove('grid-cols-2', 'grid-cols-3');
+                    bottomNavGrid.classList.add('grid-cols-1');
                 }
-                if (currentMainView === 'client-config') {
-                    switchMainView('consolidados');
-                }
+                switchMainView('pedidos');
             }
 
             document.getElementById('client-app-root').classList.add('hidden');
@@ -6027,21 +6656,28 @@
         }
 
         function populateNewUserPuntoOptions() {
-            const select = document.getElementById('new-user-punto');
-            if (!select) return;
-            const puntos = appConfig.puntosAroma || [];
-            select.innerHTML = puntos.map(p => `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join('');
+            const datalist = document.getElementById('puntos-aroma-datalist');
+            if (datalist) {
+                const allPuntos = Array.from(new Set([
+                    ...(appConfig.puntosAroma || []),
+                    ...registeredUsersList.map(u => String(u.puntoAroma || '').trim()).filter(Boolean)
+                ]));
+                datalist.innerHTML = allPuntos.map(p => `<option value="${escapeHTML(p)}"></option>`).join('');
+            }
             toggleNewUserPuntoField();
         }
 
         function toggleNewUserPuntoField() {
             const roleSel = document.getElementById('new-user-role');
             const wrapper = document.getElementById('new-user-punto-wrapper');
+            const puntoInput = document.getElementById('new-user-punto');
             if (!roleSel || !wrapper) return;
             if (roleSel.value === 'admin') {
                 wrapper.classList.add('hidden');
+                if (puntoInput) puntoInput.required = false;
             } else {
                 wrapper.classList.remove('hidden');
+                if (puntoInput) puntoInput.required = true;
             }
         }
 
@@ -6079,6 +6715,9 @@
             const password = document.getElementById('new-user-password').value;
             const role = document.getElementById('new-user-role').value === 'admin' ? 'admin' : 'user';
             const puntoAroma = role === 'user' ? (document.getElementById('new-user-punto').value || '').trim() : '';
+            const direccion = role === 'user' ? (document.getElementById('new-user-direccion')?.value || '').trim() : '';
+            const telefono = role === 'user' ? (document.getElementById('new-user-telefono')?.value || '').trim() : '';
+            const ubicacionMaps = role === 'user' ? (document.getElementById('new-user-maps-url')?.value || '').trim() : '';
 
             const errBox = document.getElementById('register-user-error');
             const submitBtn = document.getElementById('register-user-submit-btn');
@@ -6093,7 +6732,7 @@
             }
 
             if (role === 'user' && !puntoAroma) {
-                errBox.textContent = 'Selecciona el Punto de Aroma asignado para este operador/vendedor.';
+                errBox.textContent = 'Ingresa el nombre del Punto de Aroma asignado para este operador/vendedor.';
                 errBox.classList.remove('hidden');
                 return;
             }
@@ -6111,11 +6750,26 @@
                     email,
                     role,
                     puntoAroma,
+                    direccion,
+                    telefono,
+                    ubicacionMaps,
                     activo: true,
                     creadoPor: currentUserProfile.email,
                     fechaCreacion: getExactTimestamp().formatted
                 });
 
+                // Si el nuevo Punto de Aroma no está aún en el catálogo público/admin de Puntos de Aroma, agregarlo automáticamente
+                if (role === 'user' && puntoAroma) {
+                    const existsInCatalog = (appConfig.puntosAroma || []).some(
+                        p => String(p || '').trim().toLowerCase() === puntoAroma.toLowerCase()
+                    );
+                    if (!existsInCatalog) {
+                        appConfig.puntosAroma = [...(appConfig.puntosAroma || []), puntoAroma];
+                        await saveClientConfigToFirebase();
+                    }
+                }
+
+                await syncPublicPuntosDirectoryFromUsers();
                 document.getElementById('register-user-form').reset();
                 populateNewUserPuntoOptions();
                 showToast(`Usuario "${nombre}" registrado correctamente`);
@@ -6135,13 +6789,38 @@
 
         async function changeUserPuntoAroma(targetUid, newPunto) {
             if (!currentUserProfile || currentUserProfile.role !== 'admin') return;
+            const trimmed = String(newPunto || '').trim();
             try {
                 await update(ref(db, `usuarios/${targetUid}`), {
-                    puntoAroma: String(newPunto || '').trim()
+                    puntoAroma: trimmed
                 });
+                if (trimmed) {
+                    const existsInCatalog = (appConfig.puntosAroma || []).some(
+                        p => String(p || '').trim().toLowerCase() === trimmed.toLowerCase()
+                    );
+                    if (!existsInCatalog) {
+                        appConfig.puntosAroma = [...(appConfig.puntosAroma || []), trimmed];
+                        await saveClientConfigToFirebase();
+                    }
+                }
                 showToast('Punto de Aroma asignado actualizado');
             } catch (err) {
                 showToast('No se pudo actualizar el Punto de Aroma');
+            }
+        }
+
+        async function updateUserLocationMeta(targetUid, field, rawVal) {
+            if (!currentUserProfile || currentUserProfile.role !== 'admin') return;
+            const allowedFields = ['direccion', 'telefono', 'ubicacionMaps'];
+            if (!allowedFields.includes(field)) return;
+            try {
+                await update(ref(db, `usuarios/${targetUid}`), {
+                    [field]: String(rawVal || '').trim()
+                });
+                await syncPublicPuntosDirectoryFromUsers();
+                showToast('Datos del Punto de Aroma actualizados');
+            } catch (err) {
+                showToast('No se pudo actualizar la información del punto');
             }
         }
 
@@ -6202,21 +6881,64 @@
                 return a.nombre.localeCompare(b.nombre, 'es');
             });
 
-            const availablePuntos = appConfig.puntosAroma || [];
-
             tbody.innerHTML = sortedUsers.map(u => {
                 const isSelf = currentUserProfile && u.uid === currentUserProfile.uid;
+                const mapsBtnHtml = u.ubicacionMaps
+                    ? `<a href="${escapeHTML(u.ubicacionMaps)}" target="_blank" rel="noopener noreferrer"
+                          title="Abrir ubicación en Google Maps"
+                          class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-md">
+                           <i data-lucide="map-pin" class="w-3 h-3"></i>
+                           <span>Ver Maps</span>
+                       </a>`
+                    : '';
+
                 const puntoCell = u.role === 'admin'
                     ? '<span class="text-[11px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">Todos los puntos</span>'
-                    : `<select onchange="changeUserPuntoAroma('${u.uid}', this.value)"
-                               aria-label="Punto de Aroma de ${escapeHTML(u.nombre)}"
-                               class="px-2 py-1 text-xs font-medium rounded-lg border border-slate-300 bg-white max-w-[200px] cursor-pointer">
-                           <option value="">Sin asignar</option>
-                           ${availablePuntos.map(p => `<option value="${escapeHTML(p)}" ${u.puntoAroma === p ? 'selected' : ''}>${escapeHTML(p)}</option>`).join('')}
-                       </select>`;
+                    : `<div class="space-y-1.5 min-w-[230px]">
+                           <input type="text"
+                                  value="${escapeHTML(u.puntoAroma)}"
+                                  list="puntos-aroma-datalist"
+                                  placeholder="Nombre Punto de Aroma"
+                                  onchange="changeUserPuntoAroma('${u.uid}', this.value)"
+                                  aria-label="Punto de Aroma de ${escapeHTML(u.nombre)}"
+                                  class="w-full px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                           <div class="grid grid-cols-2 gap-1">
+                               <input type="text"
+                                      value="${escapeHTML(u.direccion || '')}"
+                                      placeholder="Dirección"
+                                      onchange="updateUserLocationMeta('${u.uid}', 'direccion', this.value)"
+                                      aria-label="Dirección de ${escapeHTML(u.nombre)}"
+                                      class="px-2 py-1 text-[11px] rounded-md border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-500">
+                               <input type="tel"
+                                      value="${escapeHTML(u.telefono || '')}"
+                                      placeholder="Teléfono"
+                                      onchange="updateUserLocationMeta('${u.uid}', 'telefono', this.value)"
+                                      aria-label="Teléfono de ${escapeHTML(u.nombre)}"
+                                      class="px-2 py-1 text-[11px] rounded-md border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-500">
+                           </div>
+                           <div class="flex items-center gap-1 flex-wrap">
+                               <input type="url"
+                                      value="${escapeHTML(u.ubicacionMaps || '')}"
+                                      placeholder="URL Google Maps"
+                                      onchange="updateUserLocationMeta('${u.uid}', 'ubicacionMaps', this.value)"
+                                      aria-label="Ubicación Google Maps de ${escapeHTML(u.nombre)}"
+                                      class="flex-1 min-w-[120px] px-2 py-1 text-[11px] rounded-md border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-500">
+                               <button type="button" onclick="detectDeviceLocationForTarget('${u.uid}')"
+                                       title="Detectar ubicación del dispositivo"
+                                       class="p-1 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md transition cursor-pointer">
+                                   <i data-lucide="locate-fixed" class="w-3 h-3"></i>
+                               </button>
+                               <button type="button" onclick="openMapPickerModal('${u.uid}')"
+                                       title="Abrir mapa para ubicar y seleccionar"
+                                       class="p-1 text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 rounded-md transition cursor-pointer">
+                                   <i data-lucide="map" class="w-3 h-3"></i>
+                               </button>
+                               ${mapsBtnHtml}
+                           </div>
+                       </div>`;
 
                 return `
-                    <tr class="hover:bg-slate-50">
+                    <tr class="hover:bg-slate-50 align-top">
                         <td class="py-3 px-3.5">
                             <div class="font-bold text-slate-900 flex items-center gap-1.5">
                                 <span>${escapeHTML(u.nombre)}</span>
@@ -6266,11 +6988,19 @@
         }
 
         function listenToClientAppConfig() {
+            onValue(ref(db, 'puntosAromaDirectorio'), (snapDir) => {
+                publicPuntosDirectory = snapDir.exists() ? (snapDir.val() || {}) : {};
+                renderPuntosDropdown();
+            });
+
             onValue(ref(db, 'clientAppConfig'), (snapshot) => {
                 if (snapshot.exists()) {
                     const data = snapshot.val();
                     appConfig = {
                         unitPrice: Number(data.unitPrice) || DEFAULT_CLIENT_CONFIG.unitPrice,
+                        deliveryFee: data.deliveryFee !== undefined ? Number(data.deliveryFee) : DEFAULT_CLIENT_CONFIG.deliveryFee,
+                        wompiPublicKey: String(data.wompiPublicKey || '').trim(),
+                        wompiRedirectUrl: String(data.wompiRedirectUrl || '').trim(),
                         puntosAroma: Array.isArray(data.puntosAroma) && data.puntosAroma.length
                             ? data.puntosAroma
                             : [...DEFAULT_CLIENT_CONFIG.puntosAroma],
@@ -6296,6 +7026,40 @@
                     renderAdminPuntos();
                 }
             });
+        }
+
+        function sanitizePuntoDirectoryKey(name) {
+            return String(name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'punto';
+        }
+
+        async function syncPublicPuntosDirectoryFromUsers() {
+            if (!currentUserProfile || currentUserProfile.role !== 'admin') return;
+            const dirMap = { ...(publicPuntosDirectory || {}) };
+            (appConfig.puntosAroma || []).forEach(pName => {
+                const k = sanitizePuntoDirectoryKey(pName);
+                if (!dirMap[k]) {
+                    dirMap[k] = { puntoAroma: pName, direccion: '', telefono: '', ubicacionMaps: '', lat: null, lng: null };
+                }
+            });
+            registeredUsersList.forEach(u => {
+                if (u.role !== 'admin' && u.puntoAroma) {
+                    const k = sanitizePuntoDirectoryKey(u.puntoAroma);
+                    const coords = parseCoordsFromMapsUrl(u.ubicacionMaps);
+                    dirMap[k] = {
+                        puntoAroma: u.puntoAroma,
+                        direccion: u.direccion || dirMap[k]?.direccion || '',
+                        telefono: u.telefono || dirMap[k]?.telefono || '',
+                        ubicacionMaps: u.ubicacionMaps || dirMap[k]?.ubicacionMaps || '',
+                        lat: coords ? coords.lat : (dirMap[k]?.lat ?? null),
+                        lng: coords ? coords.lng : (dirMap[k]?.lng ?? null)
+                    };
+                }
+            });
+            try {
+                await set(ref(db, 'puntosAromaDirectorio'), dirMap);
+            } catch (e) {
+                console.warn('Error sincronizando directorio público de Puntos de Aroma:', e);
+            }
         }
 
         async function saveClientConfigToFirebase() {
@@ -6382,10 +7146,85 @@
             });
         }
 
+        function extractWistiaMediaFromInput(rawInput) {
+            const txt = String(rawInput || "").trim();
+            if (!txt) return null;
+
+            // 1) Si pega un <iframe> de Wistia o fast.wistia.net / embed-ssl.wistia.com
+            const iframeSrcMatch = txt.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+            if (iframeSrcMatch && /wistia\.(com|net)/i.test(iframeSrcMatch[1])) {
+                return {
+                    kind: "iframe",
+                    src: iframeSrcMatch[1],
+                    rawHtml: txt
+                };
+            }
+
+            // 2) Extraer ID de video de Wistia (media-id / async / wistia_async_ / wistia.com/medias/ / fast.wistia.net/embed/iframe/)
+            const idPatterns = [
+                /wistia_async_([a-zA-Z0-9_-]+)/i,
+                /wistia-(?:player|popover)[^>]*media-id=["']([a-zA-Z0-9_-]+)["']/i,
+                /fast\.wistia\.net\/embed\/(?:iframe|medias)\/([a-zA-Z0-9_-]+)/i,
+                /(?:wi\.st|wistia\.com)\/(?:medias|embed)\/([a-zA-Z0-9_-]+)/i
+            ];
+            let wistiaId = "";
+            for (const pat of idPatterns) {
+                const m = txt.match(pat);
+                if (m && m[1]) {
+                    wistiaId = m[1];
+                    break;
+                }
+            }
+
+            // Si pegó código Embed HTML completo (contiene etiquetas HTML o script de Wistia)
+            const hasHtmlTags = /<[a-z][\s\S]*>/i.test(txt);
+            if (hasHtmlTags && (/wistia/i.test(txt) || wistiaId)) {
+                let sanitizedHtml = txt;
+                // Si el usuario pegó un embed de Wistia con dimensiones fijas o sin autoplay/mute, inyectar o envolver limpiamente
+                return {
+                    kind: "html_embed",
+                    wistiaId,
+                    embedHtml: sanitizedHtml,
+                    iframeUrl: wistiaId ? `https://fast.wistia.net/embed/iframe/${wistiaId}?autoPlay=true&silentAutoPlay=true&muted=true&videoFoam=true` : ""
+                };
+            }
+
+            // Si pegó solo un enlace o ID de Wistia
+            if (wistiaId) {
+                return {
+                    kind: "iframe",
+                    wistiaId,
+                    src: `https://fast.wistia.net/embed/iframe/${wistiaId}?autoPlay=true&silentAutoPlay=true&muted=true&videoFoam=true`,
+                    rawHtml: ""
+                };
+            }
+
+            return null;
+        }
+
         function parseMediaSource(rawUrl) {
             const url = (rawUrl || "").trim();
             if (!url) {
                 return { type: "canvas", label: "Atmósfera Sensorial HD", embedUrl: "" };
+            }
+
+            const wistiaInfo = extractWistiaMediaFromInput(url);
+            if (wistiaInfo) {
+                let finalIframeUrl = wistiaInfo.src || wistiaInfo.iframeUrl || "";
+                if (wistiaInfo.kind === "iframe" && finalIframeUrl) {
+                    const sep = finalIframeUrl.includes("?") ? "&" : "?";
+                    if (!/autoPlay=/i.test(finalIframeUrl)) finalIframeUrl += `${sep}autoPlay=true&muted=true`;
+                }
+                return {
+                    type: wistiaInfo.kind === "html_embed" ? "html_embed" : "embed",
+                    provider: "wistia",
+                    label: "Video Sensorial Wistia",
+                    embedUrl: finalIframeUrl,
+                    embedHtml: wistiaInfo.embedHtml || "",
+                    originalUrl: wistiaInfo.wistiaId
+                        ? `https://fast.wistia.net/medias/${wistiaInfo.wistiaId}`
+                        : (finalIframeUrl || "https://wistia.com")
+                };
             }
 
             if (/canva\.com\/design\//i.test(url)) {
@@ -6524,24 +7363,46 @@
             const media = parseMediaSource(found.videoUrl);
             modeBadge.textContent = media.label;
 
-            if (media.type === "embed") {
+            if (media.type === "embed" || media.type === "html_embed") {
                 videoEl.pause();
                 videoEl.removeAttribute("src");
                 videoEl.classList.add("hidden");
 
-                const freshUrl = media.embedUrl + (media.embedUrl.includes("?") ? "&" : "?") + "t=" + Date.now();
-                embedWrapper.innerHTML = `
-                    <iframe
-                        id="sensory-embed-iframe"
-                        src="${freshUrl}"
-                        class="w-full h-[calc(100%+44px)] -mt-[2px] border-0 pointer-events-auto"
-                        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-                        allowfullscreen
-                        loading="eager"
-                        referrerpolicy="no-referrer-when-downgrade"
-                        title="Experiencia Visual Aroma Pon">
-                    </iframe>
-                `;
+                if (media.type === "html_embed" && media.embedHtml) {
+                    embedWrapper.innerHTML = `
+                        <div id="sensory-wistia-container" class="w-full h-full flex items-center justify-center bg-black overflow-hidden">
+                            <div class="w-full h-full flex items-center justify-center [&>div]:!w-full [&>div]:!h-full [&>div]:!max-w-none [&>div]:!max-h-none [&_iframe]:!w-full [&_iframe]:!h-full [&_wistia-player]:!w-full [&_wistia-player]:!h-full">
+                                ${media.embedHtml}
+                            </div>
+                        </div>
+                    `;
+                    // Re-insertar etiquetas <script> para que el navegador las ejecute
+                    const scriptNodes = Array.from(embedWrapper.querySelectorAll("script"));
+                    scriptNodes.forEach(oldScript => {
+                        const newScript = document.createElement("script");
+                        Array.from(oldScript.attributes).forEach(attr => {
+                            newScript.setAttribute(attr.name, attr.value);
+                        });
+                        if (oldScript.textContent) {
+                            newScript.textContent = oldScript.textContent;
+                        }
+                        oldScript.parentNode.replaceChild(newScript, oldScript);
+                    });
+                } else {
+                    const freshUrl = media.embedUrl + (media.embedUrl.includes("?") ? "&" : "?") + "t=" + Date.now();
+                    embedWrapper.innerHTML = `
+                        <iframe
+                            id="sensory-embed-iframe"
+                            src="${freshUrl}"
+                            class="w-full h-[calc(100%+44px)] -mt-[2px] border-0 pointer-events-auto"
+                            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+                            allowfullscreen
+                            loading="eager"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            title="Experiencia Visual Aroma Pon">
+                        </iframe>
+                    `;
+                }
                 embedWrapper.classList.remove("hidden");
                 isVideoPlaying = true;
                 const playIcon = document.getElementById("play-icon");
@@ -6938,14 +7799,284 @@
             }
         }
 
+        function haversineDistanceKm(lat1, lon1, lat2, lon2) {
+            const toRad = deg => (deg * Math.PI) / 180;
+            const R = 6371;
+            const dLat = toRad(lat2 - lat1);
+            const dLon = toRad(lon2 - lon1);
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+        function getEnrichedPuntosWithDistance() {
+            const baseList = Array.isArray(appConfig.puntosAroma) ? appConfig.puntosAroma : [];
+            const dirValues = Object.values(publicPuntosDirectory || {});
+
+            const enriched = baseList.map(puntoName => {
+                const key = sanitizePuntoDirectoryKey(puntoName);
+                const dirEntry = publicPuntosDirectory?.[key] ||
+                    dirValues.find(d => String(d.puntoAroma || '').trim().toLowerCase() === String(puntoName).trim().toLowerCase()) ||
+                    {};
+                let lat = dirEntry.lat !== undefined && dirEntry.lat !== null ? Number(dirEntry.lat) : null;
+                let lng = dirEntry.lng !== undefined && dirEntry.lng !== null ? Number(dirEntry.lng) : null;
+                if ((lat === null || lng === null || Number.isNaN(lat) || Number.isNaN(lng)) && dirEntry.ubicacionMaps) {
+                    const parsed = parseCoordsFromMapsUrl(dirEntry.ubicacionMaps);
+                    if (parsed) {
+                        lat = parsed.lat;
+                        lng = parsed.lng;
+                    }
+                }
+                let distanceKm = null;
+                if (clientGeoCoords && lat !== null && lng !== null && !Number.isNaN(lat) && !Number.isNaN(lng)) {
+                    distanceKm = haversineDistanceKm(clientGeoCoords.lat, clientGeoCoords.lng, lat, lng);
+                }
+                return {
+                    name: puntoName,
+                    direccion: dirEntry.direccion || '',
+                    telefono: dirEntry.telefono || '',
+                    ubicacionMaps: dirEntry.ubicacionMaps || '',
+                    lat,
+                    lng,
+                    distanceKm
+                };
+            });
+
+            if (clientGeoCoords) {
+                enriched.sort((a, b) => {
+                    if (a.distanceKm !== null && b.distanceKm !== null) return a.distanceKm - b.distanceKm;
+                    if (a.distanceKm !== null) return -1;
+                    if (b.distanceKm !== null) return 1;
+                    return a.name.localeCompare(b.name, 'es');
+                });
+            }
+            return enriched;
+        }
+
         function renderPuntosDropdown() {
             const select = document.getElementById("input-punto");
             if (!select) return;
             const currentVal = select.value;
+            const enriched = getEnrichedPuntosWithDistance();
 
             select.innerHTML = `<option value="" disabled ${!currentVal ? "selected" : ""}>Selecciona tu Punto de Aroma...</option>` +
-                appConfig.puntosAroma.map(p => `<option value="${escapeHTML(p)}" ${currentVal === p ? "selected" : ""}>${escapeHTML(p)}</option>`).join("") +
+                enriched.map(item => {
+                    const distTag = item.distanceKm !== null
+                        ? ` (${item.distanceKm < 1 ? `${Math.round(item.distanceKm * 1000)} m` : `${item.distanceKm.toFixed(1)} km`})`
+                        : '';
+                    return `<option value="${escapeHTML(item.name)}" ${currentVal === item.name ? "selected" : ""}>${escapeHTML(item.name)}${distTag}</option>`;
+                }).join("") +
                 `<option value="OTRO" ${currentVal === "OTRO" ? "selected" : ""}>Otro Punto de Aroma (Especificar)</option>`;
+
+            if (clientGeoCoords && !currentVal && enriched.length > 0) {
+                select.value = enriched[0].name;
+            }
+
+            renderNearestPuntosCards(enriched);
+            updateSelectedPuntoDetails();
+        }
+
+        function renderNearestPuntosCards(enrichedList) {
+            const container = document.getElementById('nearest-puntos-cards');
+            if (!container) return;
+            if (!clientGeoCoords || !enrichedList || enrichedList.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+            const currentSel = document.getElementById('input-punto')?.value || '';
+            const topNearest = enrichedList.slice(0, 4);
+            container.classList.remove('hidden');
+            container.innerHTML = topNearest.map((p, idx) => {
+                const isSelected = currentSel === p.name;
+                const distLabel = p.distanceKm !== null
+                    ? (p.distanceKm < 1 ? `A ${Math.round(p.distanceKm * 1000)} m` : `A ${p.distanceKm.toFixed(1)} km`)
+                    : 'Punto disponible';
+                const safeNameAttr = escapeHTML(p.name).replace(/'/g, '&#39;');
+                return `
+                    <button type="button" onclick="selectNearestPuntoFromCard('${safeNameAttr}')"
+                            class="text-left p-2.5 rounded-xl border transition cursor-pointer ${isSelected ? 'bg-white border-sage-800 ring-2 ring-sage-800/20 shadow-xs' : 'bg-white/75 hover:bg-white border-sage-900/10'}">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded ${idx === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-cream text-sage-800'}">
+                                ${idx === 0 ? 'Más cercano' : `#${idx + 1}`} • ${distLabel}
+                            </span>
+                            ${isSelected ? '<span class="text-[10px] font-bold text-sage-900">✓ Elegido</span>' : ''}
+                        </div>
+                        <p class="text-xs font-bold text-sage-900 mt-1 truncate">${escapeHTML(p.name)}</p>
+                        ${p.direccion ? `<p class="text-[11px] text-sage-600 truncate">${escapeHTML(p.direccion)}</p>` : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectNearestPuntoFromCard(puntoName) {
+            const sel = document.getElementById('input-punto');
+            if (!sel) return;
+            sel.value = puntoName;
+            onClientPuntoChanged();
+        }
+
+        function onClientPuntoChanged() {
+            toggleCustomPuntoField();
+            updateSelectedPuntoDetails();
+            renderNearestPuntosCards(getEnrichedPuntosWithDistance());
+        }
+
+        function updateSelectedPuntoDetails() {
+            const sel = document.getElementById('input-punto');
+            const detailBox = document.getElementById('selected-punto-details');
+            if (!sel || !detailBox) return;
+            const val = sel.value;
+            if (!val || val === 'OTRO') {
+                detailBox.classList.add('hidden');
+                return;
+            }
+            const item = getEnrichedPuntosWithDistance().find(p => p.name === val);
+            if (!item || (!item.direccion && !item.ubicacionMaps && item.distanceKm === null)) {
+                detailBox.classList.add('hidden');
+                return;
+            }
+            const parts = [];
+            if (item.distanceKm !== null) {
+                parts.push(`<strong>Distancia:</strong> ${item.distanceKm < 1 ? `${Math.round(item.distanceKm * 1000)} metros` : `${item.distanceKm.toFixed(1)} km`}`);
+            }
+            if (item.direccion) {
+                parts.push(`<strong>Dirección:</strong> ${escapeHTML(item.direccion)}`);
+            }
+            const mapLink = item.ubicacionMaps
+                ? ` <a href="${escapeHTML(item.ubicacionMaps)}" target="_blank" rel="noopener noreferrer" class="font-bold text-sage-900 underline ml-1">Ver en Google Maps</a>`
+                : '';
+            detailBox.innerHTML = parts.join(' • ') + mapLink;
+            detailBox.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        async function applyClientCoordinates(lat, lng, sourceLabel = 'Ubicación detectada') {
+            const mapsUrl = buildGoogleMapsUrlFromCoords(lat, lng);
+            clientGeoCoords = { lat: Number(lat), lng: Number(lng), mapsUrl };
+
+            const badge = document.getElementById('client-location-badge');
+            const coordsTxt = document.getElementById('client-location-coords-text');
+            const gmapsLink = document.getElementById('client-location-gmaps-link');
+            const statusEl = document.getElementById('client-location-status');
+
+            if (badge) badge.classList.remove('hidden');
+            if (coordsTxt) coordsTxt.textContent = `${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}`;
+            if (gmapsLink) gmapsLink.href = mapsUrl;
+            if (statusEl) statusEl.textContent = `${sourceLabel}: puntos ordenados del más cercano al más lejano.`;
+
+            renderPuntosDropdown();
+            lucide.createIcons();
+        }
+
+        async function detectClientLocation() {
+            const btn = document.getElementById('btn-detect-client-location');
+            if (btn) btn.classList.add('opacity-70');
+            showToast('Capturando tu ubicación...');
+            try {
+                const coords = await requestCurrentDeviceCoords();
+                await applyClientCoordinates(coords.lat, coords.lng, 'Ubicación GPS activa');
+                showToast('Puntos de Aroma ordenados por cercanía a tu ubicación');
+            } catch (e) {
+                showToast('No se pudo obtener GPS automático. Usa el botón Mapa para marcar tu ubicación.');
+            } finally {
+                if (btn) btn.classList.remove('opacity-70');
+            }
+        }
+
+        function setClientDeliveryMode(mode) {
+            clientDeliveryMode = mode === 'delivery' ? 'delivery' : 'pickup';
+
+            const cardPickup = document.getElementById('delivery-mode-card-pickup');
+            const cardDelivery = document.getElementById('delivery-mode-card-delivery');
+            const addrWrapper = document.getElementById('client-delivery-address-wrapper');
+            const addrInput = document.getElementById('input-direccion-domicilio');
+            const lblPunto = document.getElementById('label-input-punto');
+
+            if (clientDeliveryMode === 'pickup') {
+                if (cardPickup) cardPickup.className = 'flex items-start gap-3 p-3.5 rounded-2xl border-2 border-sage-800 bg-sage-50/70 cursor-pointer transition';
+                if (cardDelivery) cardDelivery.className = 'flex items-start gap-3 p-3.5 rounded-2xl border-2 border-sage-900/15 bg-alabaster/60 hover:border-gold-500 cursor-pointer transition';
+                if (addrWrapper) addrWrapper.classList.add('hidden');
+                if (addrInput) addrInput.required = false;
+                if (lblPunto) lblPunto.textContent = 'Punto de Aroma para Recoger (Sin costo adicional) *';
+            } else {
+                if (cardDelivery) cardDelivery.className = 'flex items-start gap-3 p-3.5 rounded-2xl border-2 border-amber-600 bg-amber-50/60 cursor-pointer transition';
+                if (cardPickup) cardPickup.className = 'flex items-start gap-3 p-3.5 rounded-2xl border-2 border-sage-900/15 bg-alabaster/60 hover:border-sage-800 cursor-pointer transition';
+                if (addrWrapper) addrWrapper.classList.remove('hidden');
+                if (addrInput) addrInput.required = true;
+                if (lblPunto) lblPunto.textContent = 'Punto de Aroma que Despacha tu Domicilio *';
+            }
+
+            renderCheckoutSummary();
+            lucide.createIcons();
+        }
+
+        function setClientPaymentMode(mode) {
+            clientPaymentMode = mode === 'wompi' ? 'wompi' : 'cod';
+
+            const cardCod = document.getElementById('payment-mode-card-cod');
+            const cardWompi = document.getElementById('payment-mode-card-wompi');
+            const wompiBox = document.getElementById('wompi-payment-info-box');
+            const emailWompiInp = document.getElementById('input-email-wompi');
+            const btnSubmit = document.getElementById('btn-generar-orden');
+            const btnLabel = document.getElementById('btn-generar-orden-label');
+            const helperTxt = document.getElementById('checkout-submit-helper');
+
+            if (clientPaymentMode === 'wompi') {
+                if (cardWompi) cardWompi.className = 'flex items-start gap-3 p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50/60 cursor-pointer transition';
+                if (cardCod) cardCod.className = 'flex items-start gap-3 p-3.5 rounded-2xl border-2 border-sage-900/15 bg-alabaster/60 hover:border-sage-800 cursor-pointer transition';
+                if (wompiBox) wompiBox.classList.remove('hidden');
+                if (emailWompiInp) emailWompiInp.required = true;
+                if (btnSubmit) btnSubmit.className = 'w-full py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base shadow-xl shadow-indigo-900/20 transition-all flex items-center justify-center gap-2.5 cursor-pointer';
+                if (btnLabel) btnLabel.textContent = 'Generar Orden y Pagar con Wompi';
+                if (helperTxt) helperTxt.textContent = 'Tu orden quedará registrada y se conectará con la pasarela segura de Wompi.';
+            } else {
+                if (cardCod) cardCod.className = 'flex items-start gap-3 p-3.5 rounded-2xl border-2 border-sage-800 bg-sage-50/70 cursor-pointer transition';
+                if (cardWompi) cardWompi.className = 'flex items-start gap-3 p-3.5 rounded-2xl border-2 border-sage-900/15 bg-alabaster/60 hover:border-indigo-500 cursor-pointer transition';
+                if (wompiBox) wompiBox.classList.add('hidden');
+                if (emailWompiInp) emailWompiInp.required = false;
+                if (btnSubmit) btnSubmit.className = 'w-full py-4 px-6 rounded-2xl bg-sage-800 hover:bg-sage-900 active:scale-[0.99] text-white font-bold text-base shadow-xl shadow-sage-900/20 transition-all flex items-center justify-center gap-2.5 cursor-pointer';
+                if (btnLabel) btnLabel.textContent = 'Generar Orden (Pago al Recibir)';
+                if (helperTxt) helperTxt.textContent = 'Al generar tu orden recibirás tu número de pedido y pagarás al momento de recibir.';
+            }
+            lucide.createIcons();
+        }
+
+        function launchWompiCheckout({ reference, amountCOP, customerName, customerEmail, customerPhone }) {
+            const amountInCents = Math.round(Number(amountCOP || 0) * 100);
+            const pubKey = String(appConfig.wompiPublicKey || '').trim();
+            const redirectUrl = String(appConfig.wompiRedirectUrl || window.location.href.split('#')[0]).trim();
+
+            const params = new URLSearchParams();
+            if (pubKey) params.set('public-key', pubKey);
+            params.set('currency', 'COP');
+            params.set('amount-in-cents', String(amountInCents));
+            params.set('reference', reference);
+            if (redirectUrl) params.set('redirect-url', redirectUrl);
+            if (customerEmail) params.set('customer-data:email', customerEmail);
+            if (customerName) params.set('customer-data:full-name', customerName);
+            const cleanDigits = String(customerPhone || '').replace(/\D/g, '');
+            if (cleanDigits) {
+                params.set('customer-data:phone-number', cleanDigits.slice(-10));
+                params.set('customer-data:phone-number-prefix', '+57');
+            }
+
+            const wompiCheckoutUrl = `https://checkout.wompi.co/p/?${params.toString()}`;
+            window.open(wompiCheckoutUrl, '_blank', 'noopener,noreferrer');
+            return wompiCheckoutUrl;
+        }
+
+        function openWompiCheckoutForLastOrder() {
+            if (!lastGeneratedOrder) return;
+            const o = lastGeneratedOrder;
+            launchWompiCheckout({
+                reference: o.numeroOrden,
+                amountCOP: o.pedido.valorTotal,
+                customerName: o.cliente.nombre,
+                customerEmail: o.cliente.email || '',
+                customerPhone: o.cliente.celular
+            });
         }
 
         function toggleCustomPuntoField() {
@@ -7003,17 +8134,42 @@
                 }
             }
 
-            const finalTotal = Math.max(0, subtotal - discount);
-            return { totalQty, items, subtotal, discount, finalTotal };
+            const deliveryFee = (clientDeliveryMode === 'delivery' && subtotal > 0)
+                ? (Number(appConfig.deliveryFee) || 0)
+                : 0;
+
+            const finalTotal = Math.max(0, subtotal - discount + deliveryFee);
+            return { totalQty, items, subtotal, discount, deliveryFee, finalTotal };
         }
 
         function renderCheckoutSummary() {
-            const { totalQty, items, subtotal, discount, finalTotal } = calculatePricing();
+            const { totalQty, items, subtotal, discount, deliveryFee, finalTotal } = calculatePricing();
+
+            const configuredFee = Number(appConfig.deliveryFee) || 0;
+            const feePill = document.getElementById("delivery-fee-pill");
+            if (feePill) {
+                feePill.textContent = `+ ${formatCOP(configuredFee)} COP domicilio`;
+            }
 
             document.getElementById("checkout-total-units").textContent = `${totalQty} ${totalQty === 1 ? "unidad" : "unidades"}`;
             document.getElementById("checkout-unit-price").textContent = `${formatCOP(appConfig.unitPrice)} COP`;
             document.getElementById("checkout-subtotal-qty").textContent = totalQty;
             document.getElementById("checkout-subtotal-amount").textContent = formatCOP(subtotal);
+
+            const delivLbl = document.getElementById("checkout-delivery-label");
+            const delivAmt = document.getElementById("checkout-delivery-fee");
+            if (delivLbl && delivAmt) {
+                if (clientDeliveryMode === 'delivery') {
+                    delivLbl.textContent = "Entrega a Domicilio:";
+                    delivAmt.textContent = `+${formatCOP(deliveryFee)} COP`;
+                    delivAmt.className = "font-semibold text-amber-800";
+                } else {
+                    delivLbl.textContent = "Entrega (Recoger en Punto Aroma):";
+                    delivAmt.textContent = "$0 (Gratis)";
+                    delivAmt.className = "font-semibold text-emerald-700";
+                }
+            }
+
             document.getElementById("checkout-final-total").textContent = formatCOP(finalTotal);
 
             const consolidatedTextEl = document.getElementById("consolidated-text-summary");
@@ -7054,7 +8210,7 @@
         // Enviar orden generada por el Cliente directamente al Dashboard Administrador en Firebase (`pedidos`)
         async function submitClientOrderForm(event) {
             event.preventDefault();
-            const { totalQty, items, subtotal, discount, finalTotal } = calculatePricing();
+            const { totalQty, items, subtotal, discount, deliveryFee, finalTotal } = calculatePricing();
 
             if (totalQty === 0) {
                 showToast("Tu carrito está vacío. Selecciona al menos un aroma.");
@@ -7068,6 +8224,24 @@
             const nombre = document.getElementById("input-nombre").value.trim();
             const referencia = document.getElementById("input-referencia").value.trim();
             const celular = document.getElementById("input-celular").value.trim();
+            const direccionDomicilio = clientDeliveryMode === 'delivery'
+                ? document.getElementById("input-direccion-domicilio").value.trim()
+                : '';
+            const emailWompi = clientPaymentMode === 'wompi'
+                ? document.getElementById("input-email-wompi").value.trim()
+                : '';
+
+            if (clientDeliveryMode === 'delivery' && !direccionDomicilio) {
+                showToast("Ingresa la dirección para la entrega a domicilio.");
+                document.getElementById("input-direccion-domicilio").focus();
+                return;
+            }
+
+            if (clientPaymentMode === 'wompi' && !emailWompi) {
+                showToast("Ingresa tu correo electrónico para el comprobante de Wompi.");
+                document.getElementById("input-email-wompi").focus();
+                return;
+            }
 
             const submitBtn = document.getElementById("btn-generar-orden");
             const submitLabel = document.getElementById("btn-generar-orden-label");
@@ -7081,7 +8255,6 @@
                 const consolidatedAromasText = items.map(i => `${i.qty}x ${i.aroma.name}`).join(", ");
                 const ts = getExactTimestamp();
 
-                // Obtener lista actual de pedidos en Firebase para asignar el siguiente número consecutivo
                 const pedidosSnap = await get(ref(db, 'pedidos'));
                 const currentList = pedidosSnap.exists()
                     ? (Array.isArray(pedidosSnap.val()) ? pedidosSnap.val().filter(Boolean) : Object.values(pedidosSnap.val()))
@@ -7090,14 +8263,33 @@
                     ? Math.max(...currentList.map(o => Number(o.no) || 0)) + 1
                     : 1;
 
+                const deliveryModeLabel = clientDeliveryMode === 'delivery'
+                    ? `Domicilio (+${formatCOP(deliveryFee)})`
+                    : 'Recoger en Punto Aroma (Gratis)';
+                const paymentModeLabel = clientPaymentMode === 'wompi'
+                    ? 'Pago Anticipado (Wompi)'
+                    : 'Pago al Recibir';
+
+                const refConDireccion = clientDeliveryMode === 'delivery'
+                    ? `${referencia} • Dir: ${direccionDomicilio}`
+                    : referencia;
+
+                const newOrderId = 'ord-cli-' + Date.now();
                 const nuevoPedidoDashboard = {
-                    id: 'ord-cli-' + Date.now(),
+                    id: newOrderId,
                     no: nextNo,
                     numeroOrden: orderNumber,
                     nombre,
-                    referencia,
+                    referencia: refConDireccion,
                     celular,
+                    emailCliente: emailWompi,
                     puntoAroma: puntoFinal,
+                    modalidadEntrega: clientDeliveryMode,
+                    direccionEntrega: direccionDomicilio,
+                    ubicacionClienteMaps: clientGeoCoords?.mapsUrl || '',
+                    valorDomicilio: deliveryFee,
+                    metodoPago: clientPaymentMode,
+                    estadoPagoPasarela: clientPaymentMode === 'wompi' ? 'pendiente_wompi' : 'contraentrega',
                     ordenProveedor: '',
                     aromasItems: items.map(i => ({
                         aroma: i.aroma.name,
@@ -7117,7 +8309,7 @@
                     statusHistory: [
                         createHistoryEntry(
                             'Pedido recibido desde App Cliente',
-                            `Orden #${orderNumber} • Punto: ${puntoFinal}${appliedCoupon ? ` • Cupón: ${appliedCoupon.code}` : ''}`,
+                            `Orden #${orderNumber} • ${deliveryModeLabel} • ${paymentModeLabel} • Punto: ${puntoFinal}${appliedCoupon ? ` • Cupón: ${appliedCoupon.code}` : ''}`,
                             false,
                             false,
                             true,
@@ -7126,23 +8318,63 @@
                     ]
                 };
 
-                currentList.push(nuevoPedidoDashboard);
-                await set(ref(db, 'pedidos'), currentList);
+                await set(ref(db, `pedidos/${newOrderId}`), nuevoPedidoDashboard);
 
                 lastGeneratedOrder = {
+                    id: newOrderId,
                     numeroOrden: orderNumber,
-                    estadoRecogida: "Pendiente por confirmación",
-                    cliente: { nombre, celular, referencia, puntoAroma: puntoFinal },
-                    pedido: { consolidadoTexto: consolidatedAromasText, valorTotal: finalTotal }
+                    estadoRecogida: clientDeliveryMode === 'delivery'
+                        ? 'En programación de envío a domicilio'
+                        : 'Pendiente por confirmación en Punto Aroma',
+                    cliente: {
+                        nombre,
+                        celular,
+                        email: emailWompi,
+                        referencia,
+                        puntoAroma: puntoFinal,
+                        modalidadEntrega: deliveryModeLabel,
+                        direccionEntrega: direccionDomicilio,
+                        metodoPago: paymentModeLabel
+                    },
+                    pedido: {
+                        consolidadoTexto: consolidatedAromasText,
+                        valorDomicilio: deliveryFee,
+                        valorTotal: finalTotal
+                    }
                 };
 
                 document.getElementById("receipt-order-number").textContent = `#${orderNumber}`;
                 document.getElementById("receipt-name").textContent = nombre;
+                document.getElementById("receipt-delivery-mode").textContent = deliveryModeLabel;
                 document.getElementById("receipt-punto").textContent = puntoFinal;
+
+                const addrRow = document.getElementById("receipt-address-row");
+                if (clientDeliveryMode === 'delivery' && direccionDomicilio) {
+                    addrRow.classList.remove("hidden");
+                    document.getElementById("receipt-address").textContent = direccionDomicilio;
+                } else {
+                    addrRow.classList.add("hidden");
+                }
+
                 document.getElementById("receipt-referencia").textContent = referencia;
                 document.getElementById("receipt-celular").textContent = celular;
+                document.getElementById("receipt-payment-mode").textContent = paymentModeLabel;
                 document.getElementById("receipt-aromas").textContent = consolidatedAromasText;
                 document.getElementById("receipt-total").textContent = `${formatCOP(finalTotal)} COP`;
+
+                const wompiReceiptBox = document.getElementById("receipt-wompi-box");
+                if (clientPaymentMode === 'wompi') {
+                    wompiReceiptBox.classList.remove("hidden");
+                    launchWompiCheckout({
+                        reference: orderNumber,
+                        amountCOP: finalTotal,
+                        customerName: nombre,
+                        customerEmail: emailWompi,
+                        customerPhone: celular
+                    });
+                } else {
+                    wompiReceiptBox.classList.add("hidden");
+                }
 
                 document.getElementById("confirmation-modal").classList.remove("hidden");
                 lucide.createIcons();
@@ -7152,7 +8384,7 @@
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.classList.remove("opacity-70");
-                submitLabel.textContent = "Generar Orden";
+                setClientPaymentMode(clientPaymentMode);
             }
         }
 
@@ -7163,13 +8395,16 @@
                 `🌿 *AROMAS DE VIDA — COMPROBANTE DE ORDEN*`,
                 `Orden: #${o.numeroOrden}`,
                 `Cliente: ${o.cliente.nombre}`,
+                `Entrega: ${o.cliente.modalidadEntrega}`,
                 `Punto de Aroma: ${o.cliente.puntoAroma}`,
+                o.cliente.direccionEntrega ? `Dirección domicilio: ${o.cliente.direccionEntrega}` : '',
                 `Referencia: ${o.cliente.referencia}`,
                 `Celular: ${o.cliente.celular}`,
+                `Forma de pago: ${o.cliente.metodoPago}`,
                 `Aroma Pons: ${o.pedido.consolidadoTexto}`,
                 `Valor Total: ${formatCOP(o.pedido.valorTotal)} COP`,
-                `Fecha de recogida en el Punto Aroma: ${o.estadoRecogida}`
-            ].join("\n");
+                `Estado: ${o.estadoRecogida}`
+            ].filter(Boolean).join("\n");
 
             const tempInput = document.createElement("textarea");
             tempInput.value = text;
@@ -7187,7 +8422,11 @@
             const disp = document.getElementById('stage-qty-display');
             if (disp) disp.textContent = stageSelectedQty;
             appliedCoupon = null;
+            clientDeliveryMode = 'pickup';
+            clientPaymentMode = 'cod';
             document.getElementById("client-order-form").reset();
+            setClientDeliveryMode('pickup');
+            setClientPaymentMode('cod');
             document.getElementById("input-punto-custom").classList.add("hidden");
             document.getElementById("input-coupon").value = "";
             document.getElementById("coupon-feedback").classList.add("hidden");
@@ -7323,9 +8562,9 @@
                     <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
-                                <label class="text-xs font-bold uppercase text-slate-700">Video Sensorial (Canva / YouTube / MP4)</label>
+                                <label for="edit-aroma-video" class="text-xs font-bold uppercase text-slate-700">Video Sensorial (Wistia Embed / Canva / YouTube / MP4)</label>
                                 <span id="admin-video-type-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-800">
-                                    ${parseMediaSource(aroma.videoUrl).label}
+                                    ${escapeHTML(parseMediaSource(aroma.videoUrl).label)}
                                 </span>
                             </div>
                             <div class="flex flex-wrap items-center gap-1.5">
@@ -7337,7 +8576,10 @@
                                 </button>
                             </div>
                         </div>
-                        <input type="text" id="edit-aroma-video" oninput="updateAdminVideoBadge()" value="${escapeHTML(aroma.videoUrl || "")}" placeholder="Pega enlace de Canva (.../watch o .../view), YouTube, Vimeo o .mp4" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+                        <textarea id="edit-aroma-video" rows="3" oninput="updateAdminVideoBadge()" placeholder="Pega código Embed de Wistia (<script> / <iframe> / wistia-player), enlace de Wistia, Canva, YouTube, Vimeo o .mp4" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-500">${escapeHTML(aroma.videoUrl || "")}</textarea>
+                        <p class="text-[11px] text-slate-500">
+                            Soporta código <strong>Embed de Wistia</strong> (inline, popover, <code>&lt;script&gt;</code>, <code>&lt;iframe&gt;</code> o <code>wistia-player</code>) y enlaces directos de Wistia, Canva, YouTube, Vimeo o MP4.
+                        </p>
                     </div>
 
                     <div>
@@ -7482,6 +8724,12 @@
         function renderAdminPricingAndCoupons() {
             const priceInp = document.getElementById("admin-unit-price-input");
             if (priceInp) priceInp.value = appConfig.unitPrice;
+            const delivInput = document.getElementById("admin-delivery-fee-input");
+            if (delivInput) delivInput.value = Number(appConfig.deliveryFee) || 0;
+            const wompiKeyInput = document.getElementById("admin-wompi-public-key");
+            if (wompiKeyInput) wompiKeyInput.value = appConfig.wompiPublicKey || "";
+            const wompiRedirInput = document.getElementById("admin-wompi-redirect-url");
+            if (wompiRedirInput) wompiRedirInput.value = appConfig.wompiRedirectUrl || "";
             const list = document.getElementById("admin-coupons-list");
             if (!list) return;
             const codes = Object.keys(appConfig.coupons || {});
@@ -7517,6 +8765,26 @@
             appConfig.unitPrice = val;
             await saveClientConfigToFirebase();
             showToast(`Valor por unidad actualizado a ${formatCOP(val)}`);
+        }
+
+        async function adminSaveDeliveryFee() {
+            const val = Number(document.getElementById("admin-delivery-fee-input").value);
+            if (Number.isNaN(val) || val < 0) {
+                showToast("Ingresa un valor de domicilio válido (0 o mayor)");
+                return;
+            }
+            appConfig.deliveryFee = Math.round(val);
+            await saveClientConfigToFirebase();
+            showToast(`Valor de domicilio actualizado a ${formatCOP(appConfig.deliveryFee)} COP`);
+        }
+
+        async function adminSaveWompiConfig() {
+            const pubKey = String(document.getElementById("admin-wompi-public-key")?.value || "").trim();
+            const redirectUrl = String(document.getElementById("admin-wompi-redirect-url")?.value || "").trim();
+            appConfig.wompiPublicKey = pubKey;
+            appConfig.wompiRedirectUrl = redirectUrl;
+            await saveClientConfigToFirebase();
+            showToast("Configuración de pasarela Wompi guardada");
         }
 
         async function adminAddCoupon(event) {
@@ -7597,7 +8865,6 @@
             loadBusinessName();
             loadAccountingVisibility();
             loadFilteredAccountingVisibility();
-            loadProfitabilityCostsFromStorage();
             updateColumnFilterBadges();
             renderAll();
             switchMainView('consolidados');
@@ -7681,7 +8948,422 @@
         });
 
         // Exponer funciones al ámbito global (window) para eventos inline del DOM al usar type="module"
+
+
+        // ==========================================
+        // NOTIFICACIONES POR WHATSAPP Y CORREO A PUNTO DE AROMA
+        // ==========================================
+        function normalizePhoneToWa(rawPhone) {
+            const digits = String(rawPhone || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('57') && digits.length >= 12) return digits;
+            if (digits.length === 10) return `57${digits}`;
+            return digits;
+        }
+
+        function getPuntoContactInfo(puntoName) {
+            const cleanPunto = String(puntoName || '').trim();
+            if (!cleanPunto) return null;
+
+            const matchedUser = registeredUsersList.find(
+                u => u.role !== 'admin' && String(u.puntoAroma || '').trim().toLowerCase() === cleanPunto.toLowerCase()
+            );
+
+            return {
+                punto: cleanPunto,
+                nombreOperador: matchedUser?.nombre || '',
+                email: matchedUser?.email || '',
+                telefono: matchedUser?.telefono || '',
+                direccion: matchedUser?.direccion || '',
+                ubicacionMaps: matchedUser?.ubicacionMaps || ''
+            };
+        }
+
+        function buildPuntoAssignmentMessage(puntoName, assignedOrdersList, contactInfo) {
+            const businessName = document.getElementById('business-name-display')?.textContent?.trim() || 'Aromas de Vida';
+            const totalAssigned = assignedOrdersList.length;
+            const totalUnits = assignedOrdersList.reduce((acc, o) => acc + getOrderTotalUnits(o), 0);
+            const countPhrase = totalAssigned === 1
+                ? 'Se asignó *1 pedido* para entrega en el punto'
+                : `Se asignaron *${totalAssigned} pedidos* para entrega en el punto`;
+
+            const lines = [
+                `Hola${contactInfo?.nombreOperador ? ` ${contactInfo.nombreOperador}` : ''},`,
+                `${countPhrase} *${puntoName}* (${businessName}) — Total: *${totalUnits} ${totalUnits === 1 ? 'unidad' : 'unidades'}*.`,
+                '',
+                '*Detalle de pedidos asignados:*'
+            ];
+
+            assignedOrdersList.forEach(o => {
+                const aromasTxt = formatAromasText(o);
+                const valTxt = formatMoney(o.valor);
+                lines.push(`• *Pedido #${o.no}* — ${o.nombre || 'Cliente'} (${o.referencia || 'Sin ref.'})`);
+                lines.push(`  Aromas: ${aromasTxt} | Valor: ${valTxt}`);
+                if (o.celular) lines.push(`  Celular cliente: ${o.celular}`);
+            });
+
+            if (contactInfo?.direccion) {
+                lines.push('');
+                lines.push(`Dirección punto: ${contactInfo.direccion}`);
+            }
+            if (contactInfo?.ubicacionMaps) {
+                lines.push(`Ubicación Google Maps: ${contactInfo.ubicacionMaps}`);
+            }
+
+            return lines.join('\n');
+        }
+
+        async function triggerPuntoNotifications(puntoName, assignedOrdersList) {
+            const cleanPunto = String(puntoName || '').trim();
+            if (!cleanPunto || !Array.isArray(assignedOrdersList) || assignedOrdersList.length === 0) return;
+
+            const contact = getPuntoContactInfo(cleanPunto);
+            const count = assignedOrdersList.length;
+            const messageText = buildPuntoAssignmentMessage(cleanPunto, assignedOrdersList, contact);
+
+            // 1. Notificación por correo electrónico registrado
+            const subject = encodeURIComponent(
+                `[${cleanPunto}] ${count === 1 ? '1 pedido asignado' : `${count} pedidos asignados`} para entrega en el punto`
+            );
+            const emailBodyText = messageText.replace(/\*/g, '');
+            const bodyEncoded = encodeURIComponent(emailBodyText);
+            const mailtoUrl = contact?.email
+                ? `mailto:${encodeURIComponent(contact.email)}?subject=${subject}&body=${bodyEncoded}`
+                : '';
+
+            if (mailtoUrl) {
+                try {
+                    const a = document.createElement('a');
+                    a.href = mailtoUrl;
+                    a.rel = 'noopener noreferrer';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                } catch (e) {
+                    console.warn('No se pudo disparar correo:', e);
+                }
+            }
+
+            // 2. Notificación al WhatsApp registrado del Punto de Aroma
+            const waDigits = normalizePhoneToWa(contact?.telefono);
+            const waUrl = waDigits
+                ? `https://wa.me/${waDigits}?text=${encodeURIComponent(messageText)}`
+                : '';
+
+            if (waUrl) {
+                setTimeout(() => {
+                    try {
+                        window.open(waUrl, '_blank', 'noopener,noreferrer');
+                    } catch (e) {
+                        console.warn('No se pudo abrir WhatsApp:', e);
+                    }
+                }, mailtoUrl ? 350 : 0);
+            }
+
+            // 3. Registrar notificación en Firebase (`notificacionesPuntos`) y en el historial de cada pedido
+            const notifRecordId = `notif-${Date.now()}`;
+            try {
+                await set(ref(db, `notificacionesPuntos/${notifRecordId}`), {
+                    id: notifRecordId,
+                    puntoAroma: cleanPunto,
+                    cantidadPedidos: count,
+                    pedidosNumeros: assignedOrdersList.map(o => o.no),
+                    emailDestino: contact?.email || '',
+                    whatsappDestino: contact?.telefono || '',
+                    mensaje: emailBodyText,
+                    fechaHora: getExactTimestamp().formatted
+                });
+            } catch (e) {
+                console.warn('No se pudo registrar log de notificación en Firebase:', e);
+            }
+
+            const channels = [];
+            if (contact?.email) channels.push(`Correo (${contact.email})`);
+            if (waDigits) channels.push(`WhatsApp (${contact.telefono})`);
+
+            for (const ord of assignedOrdersList) {
+                const idx = orders.findIndex(item => item.id === ord.id);
+                if (idx !== -1) {
+                    const hist = ensureOrderStatusHistory(orders[idx]);
+                    hist.push(createHistoryEntry(
+                        `Notificado (${count} ${count === 1 ? 'pedido' : 'pedidos'})`,
+                        channels.length > 0
+                            ? `Notificado a ${cleanPunto} (${count} ${count === 1 ? 'pedido asignado' : 'pedidos asignados'} para entrega) vía ${channels.join(' y ')}`
+                            : `Asignado a ${cleanPunto} (${count} ${count === 1 ? 'pedido' : 'pedidos'}) — sin correo o WhatsApp registrado en el punto`,
+                        orders[idx].entregado,
+                        orders[idx].pagado,
+                        orders[idx].porOrdenar
+                    ));
+                    orders[idx].statusHistory = hist;
+                    await persistSingleOrderToFirebase(orders[idx]);
+                }
+            }
+
+            if (channels.length > 0) {
+                showToast(`Notificación (${count} ${count === 1 ? 'pedido' : 'pedidos'} para entrega) enviada a ${cleanPunto} por ${channels.join(' y ')}`);
+            } else {
+                showToast(`Asignado a ${cleanPunto} (registra correo/WhatsApp del punto en Usuarios para notificar)`);
+            }
+        }
+
+        // ==========================================
+        // GEOLOCALIZACIÓN Y MODAL DE MAPA PARA PUNTO DE AROMA
+        // ==========================================
+        let mapPickerTargetKey = 'new'; // 'new' or user uid
+        let mapPickerLat = 4.6097;
+        let mapPickerLng = -74.0817;
+
+        function buildGoogleMapsUrlFromCoords(lat, lng) {
+            const nLat = Number(lat);
+            const nLng = Number(lng);
+            return `https://www.google.com/maps?q=${nLat.toFixed(6)},${nLng.toFixed(6)}`;
+        }
+
+        function parseCoordsFromMapsUrl(rawUrl) {
+            const txt = String(rawUrl || '').trim();
+            if (!txt) return null;
+            const qMatch = txt.match(/[?&]q=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/i);
+            if (qMatch) return { lat: parseFloat(qMatch[1]), lng: parseFloat(qMatch[2]) };
+            const atMatch = txt.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+            if (atMatch) return { lat: parseFloat(atMatch[1]), lng: parseFloat(atMatch[2]) };
+            const plainMatch = txt.match(/^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/);
+            if (plainMatch) return { lat: parseFloat(plainMatch[1]), lng: parseFloat(plainMatch[2]) };
+            return null;
+        }
+
+        function requestCurrentDeviceCoords() {
+            return new Promise((resolve, reject) => {
+                if (!navigator.geolocation) {
+                    reject(new Error('La geolocalización no está disponible en este dispositivo'));
+                    return;
+                }
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        resolve({
+                            lat: pos.coords.latitude,
+                            lng: pos.coords.longitude
+                        });
+                    },
+                    (err) => {
+                        reject(err || new Error('No se pudo obtener la ubicación del dispositivo'));
+                    },
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                );
+            });
+        }
+
+        async function applyMapsUrlToTarget(targetKey, mapsUrl, suggestedAddress = '') {
+            if (targetKey === 'client') {
+                const parsed = parseCoordsFromMapsUrl(mapsUrl);
+                if (parsed) {
+                    await applyClientCoordinates(parsed.lat, parsed.lng, 'Ubicación marcada en mapa');
+                }
+                if (suggestedAddress) {
+                    const addrInp = document.getElementById('input-direccion-domicilio');
+                    if (addrInp && !addrInp.value.trim()) {
+                        addrInp.value = suggestedAddress;
+                    }
+                }
+                return;
+            }
+            if (targetKey === 'new') {
+                const inp = document.getElementById('new-user-maps-url');
+                if (inp) inp.value = mapsUrl;
+                const addrInp = document.getElementById('new-user-direccion');
+                if (addrInp && suggestedAddress && !addrInp.value.trim()) {
+                    addrInp.value = suggestedAddress;
+                }
+                return;
+            }
+
+            const userObj = registeredUsersList.find(u => u.uid === targetKey);
+            if (userObj) {
+                userObj.ubicacionMaps = mapsUrl;
+                if (suggestedAddress && !userObj.direccion) {
+                    userObj.direccion = suggestedAddress;
+                }
+            }
+            await updateUserLocationMeta(targetKey, 'ubicacionMaps', mapsUrl);
+            if (suggestedAddress && userObj && !userObj.direccion) {
+                await updateUserLocationMeta(targetKey, 'direccion', suggestedAddress);
+            }
+            renderUsersTable();
+        }
+
+        async function detectDeviceLocationForTarget(targetKey) {
+            showToast('Obteniendo ubicación del dispositivo...');
+            try {
+                const coords = await requestCurrentDeviceCoords();
+                const mapsUrl = buildGoogleMapsUrlFromCoords(coords.lat, coords.lng);
+                await applyMapsUrlToTarget(targetKey, mapsUrl);
+                showToast('Ubicación del dispositivo detectada y asignada');
+            } catch (err) {
+                console.warn('Geolocalización:', err);
+                showToast('No se pudo detectar la ubicación. Usa el botón Mapa o ingresa el enlace.');
+            }
+        }
+
+        function updateMapPickerPreview(lat, lng) {
+            const nLat = parseFloat(lat);
+            const nLng = parseFloat(lng);
+            if (Number.isNaN(nLat) || Number.isNaN(nLng)) return;
+
+            mapPickerLat = nLat;
+            mapPickerLng = nLng;
+
+            const latInp = document.getElementById('map-picker-lat');
+            const lngInp = document.getElementById('map-picker-lng');
+            if (latInp) latInp.value = nLat.toFixed(6);
+            if (lngInp) lngInp.value = nLng.toFixed(6);
+
+            const gmapsUrl = buildGoogleMapsUrlFromCoords(nLat, nLng);
+            const urlEl = document.getElementById('map-picker-generated-url');
+            const linkEl = document.getElementById('map-picker-open-gmaps');
+            if (urlEl) urlEl.textContent = gmapsUrl;
+            if (linkEl) linkEl.href = gmapsUrl;
+
+            const iframeEl = document.getElementById('map-picker-iframe');
+            if (iframeEl) {
+                iframeEl.src = `https://www.openstreetmap.org/export/embed.html?bbox=${(nLng - 0.006).toFixed(6)},${(nLat - 0.004).toFixed(6)},${(nLng + 0.006).toFixed(6)},${(nLat + 0.004).toFixed(6)}&layer=mapnik&marker=${nLat.toFixed(6)},${nLng.toFixed(6)}`;
+            }
+        }
+
+        function onManualCoordsChanged() {
+            const latVal = document.getElementById('map-picker-lat')?.value;
+            const lngVal = document.getElementById('map-picker-lng')?.value;
+            updateMapPickerPreview(latVal, lngVal);
+        }
+
+        async function useDeviceLocationInMapModal() {
+            showToast('Detectando ubicación actual...');
+            try {
+                const coords = await requestCurrentDeviceCoords();
+                updateMapPickerPreview(coords.lat, coords.lng);
+                showToast('Mapa centrado en la ubicación del dispositivo');
+            } catch (err) {
+                showToast('No se pudo obtener la ubicación del dispositivo');
+            }
+        }
+
+        async function searchMapLocationByQuery() {
+            const queryInput = document.getElementById('map-search-query');
+            const resultsBox = document.getElementById('map-search-results');
+            const q = queryInput ? queryInput.value.trim() : '';
+            if (!q) return;
+
+            const parsedDirect = parseCoordsFromMapsUrl(q);
+            if (parsedDirect) {
+                updateMapPickerPreview(parsedDirect.lat, parsedDirect.lng);
+                if (resultsBox) resultsBox.classList.add('hidden');
+                return;
+            }
+
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(q)}`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const items = await res.json();
+                if (!resultsBox) return;
+
+                if (!Array.isArray(items) || items.length === 0) {
+                    resultsBox.innerHTML = '<div class="p-3 text-slate-500">No se encontraron resultados. Ajusta la búsqueda o ingresa coordenadas.</div>';
+                    resultsBox.classList.remove('hidden');
+                    return;
+                }
+
+                resultsBox.innerHTML = items.map(it => {
+                    const safeLabel = escapeHTML(it.display_name || '');
+                    const safeAttrLabel = safeLabel.replace(/'/g, '&#39;');
+                    return `
+                        <button type="button" onclick="selectMapSearchCandidate(${parseFloat(it.lat)}, ${parseFloat(it.lon)}, '${safeAttrLabel}')"
+                                class="w-full text-left px-3 py-2 hover:bg-brand-50 transition flex items-start gap-2 cursor-pointer">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-600 shrink-0 mt-0.5"></i>
+                            <span class="text-slate-800 leading-snug">${safeLabel}</span>
+                        </button>
+                    `;
+                }).join('');
+                resultsBox.classList.remove('hidden');
+                lucide.createIcons();
+            } catch (err) {
+                showToast('No se pudo consultar el buscador de direcciones');
+            }
+        }
+
+        function selectMapSearchCandidate(lat, lng, label) {
+            const addrInp = document.getElementById('new-user-direccion');
+            if (mapPickerTargetKey === 'new' && addrInp && !addrInp.value.trim() && label) {
+                addrInp.value = label;
+            }
+            const resultsBox = document.getElementById('map-search-results');
+            if (resultsBox) resultsBox.classList.add('hidden');
+            updateMapPickerPreview(lat, lng);
+        }
+
+        function openMapPickerModal(targetKey = 'new') {
+            mapPickerTargetKey = targetKey;
+            let currentUrl = '';
+            let subtitle = 'Selecciona o ajusta la ubicación del Punto de Aroma';
+
+            if (targetKey === 'client') {
+                currentUrl = clientGeoCoords?.mapsUrl || '';
+                subtitle = 'Marca tu ubicación para ver los Puntos de Aroma más cercanos o tu punto de domicilio';
+            } else if (targetKey === 'new') {
+                currentUrl = document.getElementById('new-user-maps-url')?.value || '';
+                const puntoName = document.getElementById('new-user-punto')?.value?.trim();
+                if (puntoName) subtitle = `Punto de Aroma: ${puntoName}`;
+            } else {
+                const u = registeredUsersList.find(item => item.uid === targetKey);
+                currentUrl = u?.ubicacionMaps || '';
+                if (u) subtitle = `${u.puntoAroma || u.nombre} (${u.email})`;
+            }
+
+            const subEl = document.getElementById('map-picker-subtitle');
+            if (subEl) subEl.textContent = subtitle;
+
+            const searchInp = document.getElementById('map-search-query');
+            if (searchInp) searchInp.value = '';
+            const resultsBox = document.getElementById('map-search-results');
+            if (resultsBox) resultsBox.classList.add('hidden');
+
+            const parsed = parseCoordsFromMapsUrl(currentUrl);
+            if (parsed) {
+                updateMapPickerPreview(parsed.lat, parsed.lng);
+            } else {
+                updateMapPickerPreview(mapPickerLat, mapPickerLng);
+            }
+
+            const modal = document.getElementById('map-picker-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeMapPickerModal() {
+            const modal = document.getElementById('map-picker-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function confirmSelectedMapLocation() {
+            const mapsUrl = buildGoogleMapsUrlFromCoords(mapPickerLat, mapPickerLng);
+            const targetKey = mapPickerTargetKey;
+            closeMapPickerModal();
+            await applyMapsUrlToTarget(targetKey, mapsUrl);
+            showToast('Ubicación de Google Maps seleccionada');
+        }
+
         Object.assign(window, {
+            detectDeviceLocationForTarget,
+            openMapPickerModal,
+            closeMapPickerModal,
+            searchMapLocationByQuery,
+            selectMapSearchCandidate,
+            useDeviceLocationInMapModal,
+            onManualCoordsChanged,
+            confirmSelectedMapLocation,
+            updateUserLocationMeta,
+            applyBulkPuntoAroma,
             adjustStageQuantity,
             closePickupModal,
             openPickupModal,
@@ -7694,7 +9376,15 @@
             adminDeleteCoupon,
             adminDeletePunto,
             adminSaveAromaChanges,
+            adminSaveDeliveryFee,
             adminSaveUnitPrice,
+            adminSaveWompiConfig,
+            detectClientLocation,
+            onClientPuntoChanged,
+            openWompiCheckoutForLastOrder,
+            selectNearestPuntoFromCard,
+            setClientDeliveryMode,
+            setClientPaymentMode,
             applyCoupon,
             applySampleCanvaToEditor,
             backToClientStorefront,
